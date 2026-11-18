@@ -1,11 +1,11 @@
 """
 Start and end screens for the game
 """
-
 import arcade
 import csv
 import os
 
+from config import DEBUG
 
 class StartView(arcade.View):
     """
@@ -80,6 +80,9 @@ class StartView(arcade.View):
             if self.username.strip():
                 self.start_game(self.username)
             print("enter hit")
+            self.start_game()
+            if DEBUG:
+                print("enter hit")
 
         # Backspace
         elif symbol == arcade.key.BACKSPACE:
@@ -253,3 +256,6 @@ class GameOverView(arcade.View):
         if symbol == arcade.key.ENTER:
             self.start_game(self.username)
             print("enter hit")
+            self.start_game()
+            if DEBUG:
+                print("enter hit")
