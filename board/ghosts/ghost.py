@@ -18,7 +18,7 @@ class Ghost(arcade.Sprite):
     CHASE_TIME_ITER = 4  # time between path recalculations when chasing pacman
     CHASE_TIME_TOTAL = 10
     SCATTER = [2, 2, 4, 4]
-    SCARED_TIME = 5
+    SCARED_TIME = 6
 
     class Mode(Enum):
         """Defining different movement patterns"""
