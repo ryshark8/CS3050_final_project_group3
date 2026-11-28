@@ -161,10 +161,10 @@ class Ghost(arcade.Sprite):
         if self.center_y == self.destination[1]:
             # go down
             if self.center_y > self.jail_center[1]:
-                self.destination[1] = self.jail_center[1] - 12
+                self.destination[1] = self.jail_center[1] - self.height
 
             else:
-                self.destination[1] = self.jail_center[1] + 12
+                self.destination[1] = self.jail_center[1] + self.height
 
         distance = self.destination[1] - self.center_y
         speed = min(self.speed, abs(distance))
@@ -623,3 +623,8 @@ def update_texture_index(self):
     """helper fucntion to keep animation functions clean"""
     self.cur_texture_index = (self.cur_texture_index + 1) % len(self.textures)
     self.texture = self.textures[self.cur_texture_index]
+
+
+"""for resetting the game, will be overwritting in child classes"""
+def reset(self):
+    pass

@@ -263,7 +263,9 @@ class GameView(arcade.View):
                 if DEBUG:
                     print("Pacman hit a ghost, now he has to die.")
                 self.pacman.loose_life()
-                arcade.play_sound(self.death) # putting this here to test it
+                self.respawn_ghosts()
+                arcade.play_sound(self.death)
+                
             else:
                 pass
 
@@ -500,7 +502,10 @@ class GameView(arcade.View):
         if DEBUG:
             print(f"SYNCED: {self.group_mode}")
 
-            
+
+    def respawn_ghosts(self):
+        for ghost in self.ghost_list:
+            ghost.reset()
 
 def main():
     """Main function"""

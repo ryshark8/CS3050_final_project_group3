@@ -16,6 +16,9 @@ class Blinky(Ghost):
         self.destination = None
         self.assigned_corner = "top_left"
 
-    def get_name():
-        return "Blinky"
+    def reset(self):
+        self.center_x = self.jail_center[0]
+        self.center_y = self.jail_center[1] + self.width + 20
+
+        self.mode = self.group_mode
     
