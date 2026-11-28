@@ -351,26 +351,26 @@ class Ghost(arcade.Sprite):
 
 # ------------- movement -------------------
 
-    def chase(self, pacman_pos):
-        # check to see if we need new path
-        if self.can_repath():
-            self.repath_cooldown = self.REPATH_COOLDOWN
-            path = self.find_path(self.position, pacman_pos)
+    # def chase(self, pacman_pos):
+    #     # check to see if we need new path
+    #     if self.can_repath():
+    #         self.repath_cooldown = self.REPATH_COOLDOWN
+    #         path = self.find_path(self.position, pacman_pos)
 
-            # if find_path returns None keep the old path
-            # and continure to follow it
-            if path:
-                self.set_path(path)
+    #         # if find_path returns None keep the old path
+    #         # and continure to follow it
+    #         if path:
+    #             self.set_path(path)
 
-            self.new_path = False
+    #         self.new_path = False
 
-        direction = self.follow_path()
+    #     direction = self.follow_path()
 
-        if self.move_timer >= self.CHASE_TIME_ITER:
-            self.move_timer = 0
-            self.new_path = True
+    #     if self.move_timer >= self.CHASE_TIME_ITER:
+    #         self.move_timer = 0
+    #         self.new_path = True
 
-        return direction
+    #     return direction
 
     def scatter(self):
         """
