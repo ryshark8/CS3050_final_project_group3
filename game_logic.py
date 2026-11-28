@@ -21,6 +21,7 @@ from board.ghosts.blinky import Blinky
 from board.ghosts.pinky import Pinky
 from board.ghosts.inky import Inky
 from board.ghosts.clyde import Clyde
+from board.ghosts.ghost import Ghost
 
 from pacman import Pacman
 
@@ -156,6 +157,7 @@ class GameView(arcade.View):
 
         level = self.state.levels[self.state.current_level]
 
+
         self.board = pacman_board.PacmanBoard(level)
 
         self.state.initialize_level()
@@ -174,12 +176,18 @@ class GameView(arcade.View):
         self.next_fruit_index = 0
         self.objects.dot_count(self.board)
 
+        if DEBUG:
+            print(level.rows, level.cols)
+            
         self.create_pacman()
         self.create_ghosts(
             jail_center=level.find_jail_center(),
-            board_rows=level.rows,
+            level_corners=level.calculate_corners(),
             board_cols=level.cols,
+            board_rows=level.rows
         )
+
+
 
     def get_spawn_point(self):
         """Finds the open corridor just below the jail center"""
@@ -199,16 +207,21 @@ class GameView(arcade.View):
             self.pacman, self.board.wall_list, self.board.ghost_wall_list
         )
 
-    def create_ghosts(self, jail_center, board_cols, board_rows):
+    def create_ghosts(self, jail_center, level_corners, board_rows, board_cols):
+        #attributes needed for ghost movement later
+        self.move_timer = 0
+        self.group_mode = Ghost.Mode.SCATTER
+        self.scatter_index = 0
 
+        #intializing ghosts
         self.ghost_list = arcade.SpriteList()
 
         self.ghost_list.extend(
             [
-                Blinky(jail_center),
-                Inky(jail_center, board_cols=board_cols, board_rows=board_rows),
-                Pinky(jail_center, board_cols=board_cols, board_rows=board_rows),
-                Clyde(jail_center, board_cols=board_cols, board_rows=board_rows),
+                Blinky(jail_center, level_corners),
+                Inky(jail_center, level_corners),
+                Pinky(jail_center, level_corners),
+                Clyde(jail_center, level_corners),
             ]
         )
 
@@ -279,6 +292,9 @@ class GameView(arcade.View):
             self.add_score(50)
             mega_dot.remove_from_sprite_lists()
 
+            for ghost in self.ghost_list:
+                ghost.make_scared()
+
             if DEBUG:
                 print(
                     f"Score: {self.state.current_score}, "
@@ -290,8 +306,26 @@ class GameView(arcade.View):
 
         self.board.current_score_number.text = str(self.state.current_score)
 
+    #TODO pass this as lambda into ghosts that way it doesn't have to calculate everytime
+    def get_pacman_corner(self, pacman_pos):
+        """determines what quadrant of the board pacman is in"""
+        corner = ""
+        board_center = ((self.board.cols * TILE_SIZE) / 2, (self.board.rows * TILE_SIZE) / 2)
+        if pacman_pos[0] > board_center[0]:
+            corner = "top_right" if pacman_pos[1] > board_center[1] else "bottom_right"
+
+        else:
+            corner = "top_left" if pacman_pos[1] > board_center[1] / 2 else "bottom_right"
+
+        return corner
+
     def update_game(self, delta_time):
-        self.ghost_list.update(delta_time=delta_time, pacman_pos=self.pacman.position)
+
+        # handle the ghost timing (i.e switching between states)
+
+
+        pacman_corner = self.get_pacman_corner(self.pacman.position)
+        self.ghost_list.update(delta_time=delta_time, pacman_pos=self.pacman.position, pacman_corner=pacman_corner)
 
         self.sprites.update(delta_time)
         self.physics.update_pacman()
@@ -358,6 +392,9 @@ class GameView(arcade.View):
         need it.
         """
 
+        # ghosts toggle between CHASE and SCATTER as a group
+        self.update_group_mode(delta_time)
+
         if self.pacman.is_dying:
             self.pacman.update_death(delta_time)
 
@@ -371,6 +408,7 @@ class GameView(arcade.View):
             return  # freeze ghosts while dying
 
         self.update_game(delta_time)
+
 
     def on_key_press(self, symbol, modifiers):
         """
@@ -402,6 +440,45 @@ class GameView(arcade.View):
         game_over = GameOverView(lambda username: self.start_game(window, username), self.username,
                                  self.state.current_score)
         window.show_view(game_over)
+
+    def update_group_mode(self, delta_time):
+        """For universal ghost movement"""
+        self.move_timer += delta_time
+
+        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1
+            
+
+        # currently in chase mode
+        if self.group_mode == Ghost.Mode.CHASE:
+
+            if self.move_timer >= Ghost.CHASE_TIME_TOTAL and not permanent_chase:
+                self.move_timer = 0
+                self.group_mode = Ghost.Mode.SCATTER
+                self.scatter_index += 1
+                self.sync_ghosts()
+
+        # or in scatter mode
+        elif self.group_mode == Ghost.Mode.SCATTER:
+
+            if self.move_timer >= Ghost.SCATTER[self.scatter_index]:
+                self.move_timer = 0
+                self.group_mode = Ghost.Mode.CHASE
+                self.sync_ghosts()
+
+    def sync_ghosts(self):
+        for ghost in self.ghost_list:
+            if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
+                ghost.mode = self.group_mode
+                ghost.move_timer = 0
+
+        if DEBUG:
+            print(f"SYNCED: {self.group_mode}")
+
+            
+
+        
+
+    
 
 
 def main():
