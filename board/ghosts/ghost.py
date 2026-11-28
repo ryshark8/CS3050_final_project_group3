@@ -2,6 +2,7 @@
 
 import random
 from enum import Enum
+from collections import deque
 import arcade
 from config import TILE_SIZE, DEBUG, BOARD_WIDTH, BOARD_HEIGHT
 from pathlib import Path
@@ -28,6 +29,8 @@ class Ghost(arcade.Sprite):
         EATEN = "eaten"
     
     group_mode = Mode.SCATTER
+
+    REPATH_COOLDOWN = 0.25
 
     """
     Mode represents state of the ghosts in the game which are triggered by different events.
@@ -57,11 +60,14 @@ class Ghost(arcade.Sprite):
         self.size = (TILE_SIZE * 2, TILE_SIZE * 2)
 
         self.barrier_list = None
+        self._blocked = None # caching a set of cells that are blocked
 
         self.elapsed_time = 0
         self.animation_timer = 0
         self.move_timer = 0
         self.speed = 2
+
+        self.repath_cooldown = 0
 
         # for jail functionality
         self.jail_time = None
@@ -124,13 +130,15 @@ class Ghost(arcade.Sprite):
                 direction = self.scatter()
 
             case "eaten":
-                pass
+                return
             case "scared":
                 if self.move_timer >= self.SCARED_TIME:
                     self.mode = self.group_mode
                 direction = self.scared(pacman_corner)
 
         # update the animation
+        if direction is None:
+            print(f"{self.__class__.__name__} has no direction. Mode: {self.mode}")
         if self.animation_timer >= self.FRAME_DURATION:
             self.update_animation(direction=direction)
             self.animation_timer = 0
@@ -138,6 +146,7 @@ class Ghost(arcade.Sprite):
         self.move_timer += delta_time
         self.elapsed_time += delta_time
         self.animation_timer += delta_time
+        self.repath_cooldown -= delta_time
 
     def jail(self, pacman_pos):
         """
@@ -146,10 +155,10 @@ class Ghost(arcade.Sprite):
         if self.center_y == self.destination[1]:
             # go down
             if self.center_y > self.jail_center[1]:
-                self.destination[1] = self.jail_center[1] - 6
+                self.destination[1] = self.jail_center[1] - 12
 
             else:
-                self.destination[1] = self.jail_center[1] + 6
+                self.destination[1] = self.jail_center[1] + 12
 
         distance = self.destination[1] - self.center_y
         speed = min(self.speed, abs(distance))
@@ -163,7 +172,7 @@ class Ghost(arcade.Sprite):
                 end_point=pacman_pos,
                 astar_barrier_list=self.barrier_list,
                 diagonal_movement=False,
-            )
+        )
 
         return ("y", distance)
 
@@ -188,10 +197,149 @@ class Ghost(arcade.Sprite):
                 self.destination = path[1] if standing and len(path) > 1 else path[0]
 
         return self.move()
+    # ------------- path finding helpers  --------------------
+
+    def blocked_cells(self):
+        if self._blocked is None:
+            self._blocked = set(self.barrier_list.barrier_list)
+        return self._blocked
+
+    def in_bounds(self, cell):
+        """Wether a cell is in bounds or in the barrier list"""
+        bl = self.barrier_list
+        return bl.left <= cell[0] <= bl.right and bl.bottom <= cell[1] <= bl.top
+
+    def snap_to_open_cell(self, pos, max_radius=2):
+        """
+        return the nearest cell in grid units that is not a wall
+        or None, have to do this to stop the jitter that was happening when A*
+        failed
+        """
+        gs = self.barrier_list.grid_size
+        blocked = self.blocked_cells()
+
+        cx, cy = round(pos[0] / gs), round(pos[1] / gs)
+        best, best_dist = None, float("inf")
+        for dx in range(-max_radius, max_radius + 1):
+            for dy in range(-max_radius, max_radius + 1):
+                cell = (cx + dx, cy + dy)
+                if cell in blocked or not self.in_bounds(cell):
+                    continue
+                dist = abs(cell[0] * gs - pos[0]) + abs(cell[1] * gs - pos[1])
+                if dist < best_dist:
+                    best, best_dist = cell, dist
+        return best
+
+    def find_path(self, start_pos, end_pos):
+        """
+        I have just done BFS for a video game :/
+        """
+        gs = self.barrier_list.grid_size
+
+        start = self.snap_to_open_cell(start_pos)
+        if start is None:
+            return None
+
+        # CHANGED: the raw target cell, used for "closest reachable cell"
+        # if the snapped target is missing or unreachable
+        target = (round(end_pos[0] / gs), round(end_pos[1] / gs))
+        end = self.snap_to_open_cell(end_pos)
+
+        blocked = self.blocked_cells()
+        came_from = {start: None}
+        queue = deque([start])
+
+        # track the cell nearest the target as we go
+        def dist_to_target(c):
+            return abs(c[0] - target[0]) + abs(c[1] - target[1])
+
+        closest = start
+        closest_dist = dist_to_target(start)
+
+        while queue:
+            current = queue.popleft()
+            if current == end:
+                break
+
+            d = dist_to_target(current)
+            if d < closest_dist:
+                closest, closest_dist = current, d
+
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nxt = (current[0] + dx, current[1] + dy)
+                if nxt in came_from or nxt in blocked or not self.in_bounds(nxt):
+                    continue
+                came_from[nxt] = current
+                queue.append(nxt)
+
+        # Fall back to the closest reachable cell.
+        if end is None or end not in came_from:
+            end = closest
+
+        path = []
+        cell = end
+        while cell is not None:
+            path.append((cell[0] * gs, cell[1] * gs))
+            cell = came_from[cell]
+        path.reverse()
+        return path
+
+    def set_path(self, path):
+        """start following the new path"""
+        self.path = path
+        self.path_index = 0
+        self.destination = path[0]
+
+    def follow_path(self):
+        """ Move on the current path """
+        if self.path is None:
+            return ("x", 0)
+
+        if self.position == self.destination:
+            if self.path_index < len( self.path) - 1:
+                self.path_index += 1
+                self.destination = self.path[self.path_index]
+            else:
+                self.new_path = True
+
+        return self.move()
+
+
+    def can_repath(self):
+        """
+        True if this ghost is allowed to run find_path this frame
+        doing this because I was calling it too often, making the
+        frames slow down a ton
+        """
+        return self.new_path and self.repath_cooldown <= 0
+
+
+# # ------------- movement -------------------
+
+#     def chase(self, pacman_pos):
+#         # check to see if we need new path
+#         if self.can_repath():
+#             self.repath_cooldown = self.REPATH_COOLDOWN
+#             path = self.find_path(self.position, pacman_pos)
+
+#             # if find_path returns None keep the old path
+#             # and continure to follow it
+#             if path:
+#                 self.set_path(path)
+
+#             self.new_path = False
+
+#         direction = self.follow_path()
+
+#         if self.move_timer >= self.CHASE_TIME_ITER:
+#             self.move_timer = 0
+#             self.new_path = True
+
+#         return direction
 
     def scatter(self):
         """
-        function that dictates movement for "scatter mode" i.e when ghosts are returning to
+        "scatter mode" i.e when ghosts are returning to
         their own corners briefly in between chase sessions
         """
 
@@ -219,6 +367,34 @@ class Ghost(arcade.Sprite):
         self.destination = self.path[self.path_index]
 
         return self.move()
+
+    # def scared(self, pacman_corner):
+    #     if self.can_repath():
+    #         self.repath_cooldown = self.REPATH_COOLDOWN
+    #         x = random.randint(
+    #             self.assigned_corner["left"], self.assigned_corner["right"]
+    #         )
+    #         y = random.randint(
+    #             self.assigned_corner["bottom"], self.assigned_corner["top"]
+    #         )
+    #         path = self.find_path(self.position, (x,y))
+
+    #         if path:
+    #             self.set_path(path)
+    #             self.new_path = False
+    #         # else here would be when it is in a wall
+
+    #         self.chase_timer = 0
+
+    #     direction = self.follow_path()
+
+    #     # check if we should go back to chasing yet
+    #     if self.move_timer >= self.SCATTER[1]:
+    #         self.mode = self.Mode.CHASE
+    #         self.move_timer = 0
+    #         self.new_path = True
+
+    #     return direction
 
     def scared(self, pacman_corner):
         """movement for scared ghosts"""

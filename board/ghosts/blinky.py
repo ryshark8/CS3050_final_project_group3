@@ -1,7 +1,6 @@
 """Red ghost"""
 
 from pathlib import Path
-import arcade
 from board.ghosts.ghost import Ghost
 
 

@@ -5,6 +5,12 @@
 __pycache__
 **/__pycache__/
 
+# ross's todo list
+todo.md
+
+# the leader board
+pacman_leaderboard.csv
+
 ### macOS ###
 # General
 .DS_Store
