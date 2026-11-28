@@ -124,25 +124,29 @@ class Ghost(arcade.Sprite):
                     self.mode = self.group_mode
 
                 direction = self.jail(pacman_pos)
+                animation = classic_animation
 
             case "chase":
                 direction = self.chase(pacman_pos)
+                animation = classic_animation
 
             case "scatter":
                 direction = self.scatter()
+                animation = classic_animation
 
             case "eaten":
+                animation = eaten_animation
                 return
+            
             case "scared":
                 if self.move_timer >= self.SCARED_TIME:
                     self.mode = self.group_mode
                 direction = self.scared(pacman_corner)
+                animation = scared_animation
 
         # update the animation
-        if direction is None:
-            print(f"{self.__class__.__name__} has no direction. Mode: {self.mode}")
         if self.animation_timer >= self.FRAME_DURATION:
-            self.update_animation(direction=direction)
+            animation(self, direction=direction)
             self.animation_timer = 0
 
         self.move_timer += delta_time
@@ -564,4 +568,58 @@ class Ghost(arcade.Sprite):
         
 
         return False
-        
+
+"""
+animation helper functions
+"""
+def classic_animation(self, direction):
+    """animations for chase and scatter mode"""
+    if direction[0] == "x":
+        if direction[1] > 0:
+            self.textures = self.frames["right"]
+        else:
+            self.textures = self.frames["left"]
+
+    else:
+        if direction[1] > 0:
+            self.textures = self.frames["up"]
+        else:
+            self.textures = self.frames["down"]
+
+    update_texture_index(self)
+
+    return
+
+def scared_animation(self, direction): #NOTE: direction only used for API consistency for update function
+    """animation for when ghosts are in scared mode"""
+    
+    # extracing deciaml from the move time (if move timer @ 4.5, decimal will be 0.5)
+    decimal = self.move_timer % 1 
+
+    # ghost should be white three times a second
+    white_timing = ((decimal <= 0.16) or 
+                    (decimal >= 0.34 and decimal <= 0.51) or 
+                    (decimal >= 0.68 and decimal <= 0.85))
+
+    # ghosts only blink when time is halfway up
+    white_ghost = self.move_timer > self.SCARED_TIME // 2 and white_timing
+
+    if white_ghost:
+        self.textures = self.frames["white"] 
+
+    else:
+        self.textures = self.frames["blue"]
+
+    update_texture_index(self)
+
+    return
+
+def eaten_animation(self):
+    """ghosts have been eaten animation"""
+    return
+
+
+def update_texture_index(self):
+    """helper fucntion to keep animation functions clean"""
+    self.cur_texture_index = (self.cur_texture_index + 1) % len(self.textures)
+    self.texture = self.textures[self.cur_texture_index]
