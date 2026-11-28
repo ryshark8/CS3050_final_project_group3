@@ -1,7 +1,6 @@
 """
 Start and end screens for the game
 """
-
 import arcade
 from config import DEBUG
 import csv
