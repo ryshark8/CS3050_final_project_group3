@@ -1,6 +1,7 @@
 """
 Start and end screens for the game
 """
+
 import arcade
 from config import DEBUG
 import csv
@@ -16,7 +17,7 @@ class StartView(arcade.View):
         super().__init__()
         self.elapsed_time = 0
         self.start_game = start_game
-        self.username = ''
+        self.username = ""
         self.background_color = (5, 5, 12)
         self.background = arcade.load_texture("images/start_screen.png")
 
@@ -83,11 +84,9 @@ class StartView(arcade.View):
             if self.username.strip():
                 self.start_game(self.username)
 
-
         # Backspace
         elif symbol == arcade.key.BACKSPACE:
             self.username = self.username[:-1]
-
 
     def on_update(self, delta_time):
 
@@ -105,38 +104,38 @@ class StartView(arcade.View):
 
 
 class Leaderboard:
-    def __init__(self, filename = "pacman_leaderboard.csv"):
+    def __init__(self, filename="pacman_leaderboard.csv"):
         self.filename = filename
 
         # Create new csv file if one doesn't exist yet
         if not os.path.exists(self.filename):
-            with open(self.filename, "w", newline = '') as csvfile:
+            with open(self.filename, "w", newline="") as csvfile:
                 writer = csv.writer(csvfile)
                 writer.writerow(["username", "score"])
 
     def get_scores(self):
         scores = []
 
-        with open(self.filename, "r", newline = '') as csvfile:
+        with open(self.filename, "r", newline="") as csvfile:
             reader = csv.DictReader(csvfile)
 
             for row in reader:
-                    scores.append((row["username"], int(row["score"])))
+                scores.append((row["username"], int(row["score"])))
 
-            scores.sort(key = lambda x: x[1], reverse = True)
+            scores.sort(key=lambda x: x[1], reverse=True)
 
-        return scores [:10]
+        return scores[:10]
 
     def add_score(self, username, score):
         scores = self.get_scores()
 
         scores.append((username, score))
 
-        scores.sort(key=lambda x: x[1], reverse = True)
+        scores.sort(key=lambda x: x[1], reverse=True)
 
         scores = scores[:10]
 
-        with open(self.filename, "w", newline = '') as csvfile:
+        with open(self.filename, "w", newline="") as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(["username", "score"])
             writer.writerows(scores)
@@ -185,7 +184,7 @@ class GameOverView(arcade.View):
         score_xpos = self.window.width / 2 + 60
 
         for index, entry in enumerate(self.scores):
-            y_pos = start_y - (index + 6)*(line_offset / 2)
+            y_pos = start_y - (index + 6) * (line_offset / 2)
 
             # Load Usernames
             username_text = arcade.Text(
@@ -236,7 +235,6 @@ class GameOverView(arcade.View):
             username_text.draw()
             score_text.draw()
         self.instructions.draw()
-
 
     def on_update(self, delta_time):
         if self.elapsed_time > 1:

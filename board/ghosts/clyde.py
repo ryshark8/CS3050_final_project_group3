@@ -12,7 +12,11 @@ class Clyde(Ghost):
 
     def __init__(self, jail_center, level_corners):
 
-        super().__init__(jail_center, sprite_files=Path("images/ghosts/clyde"), level_corners=level_corners)
+        super().__init__(
+            jail_center,
+            sprite_files=Path("images/ghosts/clyde"),
+            level_corners=level_corners,
+        )
 
         self.center_x = self.jail_center[0] + self.width + 15
         self.center_y = self.jail_center[1]
@@ -20,7 +24,6 @@ class Clyde(Ghost):
 
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.assigned_corner = "bottom_left"
-
 
     def reset(self):
         self.center_x = self.jail_center[0] + self.width + 15

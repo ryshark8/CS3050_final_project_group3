@@ -4,8 +4,16 @@ Dot Sprites
 
 import arcade
 
-from config import (TILE_SIZE, LABEL_SIZE, SCORE_SIZE, LABEL_POSITION,
-                    SCORE_POSITION, HIGH_SCORE_POSITION, MARGIN, HEADER_HEIGHT)
+from config import (
+    TILE_SIZE,
+    LABEL_SIZE,
+    SCORE_SIZE,
+    LABEL_POSITION,
+    SCORE_POSITION,
+    HIGH_SCORE_POSITION,
+    MARGIN,
+    HEADER_HEIGHT,
+)
 
 tile_size = TILE_SIZE
 label_size = LABEL_SIZE

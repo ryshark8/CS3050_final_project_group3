@@ -12,7 +12,11 @@ class Pinky(Ghost):
 
     def __init__(self, jail_center, level_corners):
 
-        super().__init__(jail_center, sprite_files=Path("images/ghosts/pinky"), level_corners=level_corners)
+        super().__init__(
+            jail_center,
+            sprite_files=Path("images/ghosts/pinky"),
+            level_corners=level_corners,
+        )
 
         self.texture = self.textures[0]
         self.center_x = self.jail_center[0]

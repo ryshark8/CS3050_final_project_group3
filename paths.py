@@ -18,7 +18,9 @@ __all__ = ["AStarBarrierList", "astar_calculate_path", "has_line_of_sight"]
 
 
 def _spot_is_blocked(
-    position: Point2, moving_sprite: Sprite, blocking_sprites: SpriteSequence[BasicSprite]
+    position: Point2,
+    moving_sprite: Sprite,
+    blocking_sprites: SpriteSequence[BasicSprite],
 ) -> bool:
     """
     Return if position is blocked
@@ -164,7 +166,9 @@ def _AStarSearch(start: Point2, end: Point2, graph: _AStarGraph) -> list[Point2]
     Returns:
         The path from start to end. Returns ``None`` if is path is not found
     """
-    G: dict[Point2, float] = dict()  # Actual movement cost to each position from the start position
+    G: dict[Point2, float] = (
+        dict()
+    )  # Actual movement cost to each position from the start position
     F: dict[Point2, float] = (
         dict()
     )  # Estimated movement cost of start to end going via this position
@@ -322,7 +326,9 @@ class AStarBarrierList:
 
                 # See if we'll have a collision if our sprite is at this location
                 self.moving_sprite.position = pos
-                if check_for_collision_with_list(self.moving_sprite, self.blocking_sprites):
+                if check_for_collision_with_list(
+                    self.moving_sprite, self.blocking_sprites
+                ):
                     self.barrier_list.add(cpos)
 
         # Restore original location
