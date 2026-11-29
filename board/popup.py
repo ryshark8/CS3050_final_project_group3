@@ -4,7 +4,7 @@ class Popup:
     """
     Score popups that appear throughout the game
     """
-    TIME_LIMIT = 2
+    TIME_LIMIT = 1
 
     def __init__(self, text, position):
         self.timer = 0
@@ -13,11 +13,10 @@ class Popup:
             position[0],
             position[1],
             arcade.color.WHITE,
-            font_size = 20,
+            font_size = 10,
             anchor_x="center"
         )
 
-        self.display()
 
 
 
@@ -30,5 +29,5 @@ class Popup:
 
         return False
 
-    def display(self):
+    def draw(self):
         self.text.draw()

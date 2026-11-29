@@ -426,6 +426,10 @@ class GameView(arcade.View):
         self.sprites.draw()
         self.objects.fruit_list.draw()
 
+        for popup in self.popups:
+            popup.draw()
+
+
     def on_update(self, delta_time):
         """
         All the logic to move, and the game logic goes here.
