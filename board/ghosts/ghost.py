@@ -4,7 +4,7 @@ import random
 from enum import Enum
 from collections import deque
 import arcade
-from config import TILE_SIZE, DEBUG, BOARD_WIDTH, BOARD_HEIGHT
+from config import TILE_SIZE, DEBUG
 from pathlib import Path
 
 
@@ -20,6 +20,7 @@ class Ghost(arcade.Sprite):
     SCATTER = [2, 2, 4, 4]
     SCARED_TIME = 6
     SPEED = 2
+    POINT_VALUE = 200
 
     class Mode(Enum):
         """Defining different movement patterns"""
@@ -48,6 +49,7 @@ class Ghost(arcade.Sprite):
 
         frames = [arcade.load_texture(str(frame)) for frame in sprite_files.iterdir()]
         scared_frames = [arcade.load_texture(str(frame)) for frame in Path("images/ghosts/scared").iterdir()]
+        eye_frames = [arcade.load_texture(str(frame)) for frame in Path("images/ghosts/eyes").iterdir()]
     
         self.frames = {
             "down": frames[:2],
@@ -55,7 +57,11 @@ class Ghost(arcade.Sprite):
             "right": frames[4:6],
             "up": frames[6:8],
             "blue": scared_frames[:2],
-            "white": scared_frames[2:]
+            "white": scared_frames[2:],
+            "eyes_down": eye_frames[0],
+            "eyes_left": eye_frames[1],
+            "eyes_right": eye_frames[2],
+            "eyes_up": eye_frames[3]
         }
 
         self.textures = self.frames["down"]
@@ -85,6 +91,7 @@ class Ghost(arcade.Sprite):
         self.recalculate = True
         self.timer = 0
         self.chase_scatter_iters = 0 
+        self.point_value = self.POINT_VALUE
 
         self.level_corners = level_corners
 
@@ -116,6 +123,7 @@ class Ghost(arcade.Sprite):
         """
         updating ghost position and animation
         """
+        eaten = False
         # movement logic
         match self.mode.value:
 
@@ -138,7 +146,7 @@ class Ghost(arcade.Sprite):
 
             case "eaten":
                 direction = self.eaten()
-                animation = self.classic_animation
+                self.eaten_animation(direction=direction)
                 return
             
             case "scared":
@@ -149,6 +157,7 @@ class Ghost(arcade.Sprite):
                 animation = self.scared_animation
 
         # update the animation
+        #TODO: add condition for if direction has changed
         if self.animation_timer >= self.FRAME_DURATION:
             animation(direction=direction)
             self.animation_timer = 0
@@ -561,7 +570,7 @@ class Ghost(arcade.Sprite):
     def make_scared(self):
         if DEBUG: print("SCARING...")
         """allows game_logic to alter mode of ghosts for certain events"""
-        if self.mode is not self.Mode.SCARED:
+        if self.mode is not self.Mode.SCARED and self.mode is not self.Mode.JAIL:
             self.mode = self.Mode.SCARED
             self.move_timer = 0
             self.speed *= 0.75
@@ -572,6 +581,7 @@ class Ghost(arcade.Sprite):
         if self.mode is not self.Mode.EATEN:
             self.mode = self.Mode.EATEN
             self.move_timer = 0
+            self.point_value *= 2
 
     def get_name():
         pass
@@ -648,8 +658,21 @@ class Ghost(arcade.Sprite):
 
         return
 
-    def eaten_animation(self):
+    def eaten_animation(self, direction):
         """ghosts have been eaten animation"""
+        if direction[0] == "x":
+            if direction[1] > 0:
+                self.texture = self.frames["eyes_right"]
+            else:
+                self.texture = self.frames["eyes_left"]
+
+        else:
+            if direction[1] > 0:
+                self.texture = self.frames["eyes_up"]
+            else:
+                self.texture = self.frames["eyes_down"]
+
+
         return
 
 

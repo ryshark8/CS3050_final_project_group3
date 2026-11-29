@@ -258,6 +258,7 @@ class GameView(arcade.View):
         for ghost in ghost_list:
             if ghost:
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
+                    self.add_score(ghost.point_value)
                     ghost.make_eaten()
                     if DEBUG:
                         print("EATEN")
@@ -324,8 +325,8 @@ class GameView(arcade.View):
 
     def add_score(self, points):
         self.state.add_score(points)
-
         self.board.current_score_number.text = str(self.state.current_score)
+        
 
     #TODO pass this as lambda into ghosts that way it doesn't have to calculate everytime
     def get_pacman_corner(self, pacman_pos):
