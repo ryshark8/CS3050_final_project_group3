@@ -256,18 +256,21 @@ class GameView(arcade.View):
     # handle what happens when ghost and pacman collide
     def handle_ghost_collision(self, ghost_list):
         for ghost in ghost_list:
-            # TODO: this is where the ghost eaten logic should go!
-            if ghost:  # is frightened
-                # respawn the ghost
-                # add to the score
-                if DEBUG:
-                    print("Pacman hit a ghost, now he has to die.")
-                self.pacman.loose_life()
-                self.respawn_ghosts()
-                arcade.play_sound(self.death)
-                
-            else:
-                pass
+            if ghost:
+                if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
+                    ghost.make_eaten()
+                    if DEBUG:
+                        print("EATEN")
+
+                elif ghost.mode in (Ghost.Mode.SCATTER, Ghost.Mode.CHASE): # pacman dies
+                    if DEBUG:
+                        print("Pacman hit a ghost, now he has to die.")
+                    self.pacman.loose_life()
+                    self.respawn_ghosts()
+                    arcade.play_sound(self.death)
+
+                else: # if ghost in eaten mode, it doesn't matter if there is collision
+                    pass
 
     # handle dot collision
     def handle_dot_collision(self, hit_list):
