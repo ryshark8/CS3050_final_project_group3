@@ -27,6 +27,8 @@ from pacman import Pacman
 
 from board.screens import StartView, GameOverView, Leaderboard
 
+from board.popup import Popup
+
 from config import (
     BOARD_WIDTH,
     BOARD_HEIGHT,
@@ -184,6 +186,7 @@ class GameView(arcade.View):
         self.state.mega_dots_eaten = 0
         self.next_fruit_index = 0
         self.objects.dot_count(self.board)
+        self.popups = []
 
         if DEBUG:
             print(level.rows, level.cols)
@@ -258,7 +261,7 @@ class GameView(arcade.View):
         for ghost in ghost_list:
             if ghost:
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
-                    self.add_score(ghost.point_value)
+                    self.add_score(ghost.point_value, text=True)
                     ghost.make_eaten()
                     if DEBUG:
                         print("EATEN")
@@ -327,9 +330,13 @@ class GameView(arcade.View):
                     f"Mega Dots eaten: {self.state.mega_dots_eaten}"
                 )
 
-    def add_score(self, points):
+    def add_score(self, points, text=False):
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
+
+        if text:
+            print("ADDING TEXT")
+            self.popups.append(Popup(str(points), self.pacman.position))
 
     # TODO pass this as lambda into ghosts that way it doesn't have to calculate everytime
     def get_pacman_corner(self, pacman_pos):
@@ -359,7 +366,7 @@ class GameView(arcade.View):
             pacman_pos=self.pacman.position,
             pacman_corner=pacman_corner,
         )
-
+        self.update_popups(delta_time)
         self.sprites.update(delta_time)
         self.physics.update_pacman()
 
@@ -392,7 +399,7 @@ class GameView(arcade.View):
         )
 
         for fruit in hit_fruits:
-            self.add_score(fruit.points)
+            self.add_score(fruit.points, text=True)
             arcade.play_sound(self.eat_fruit)
             fruit.remove_from_sprite_lists()
 
@@ -522,6 +529,12 @@ class GameView(arcade.View):
         for ghost in self.ghost_list:
             ghost.reset()
 
+    def update_popups(self, delta_time):
+        """checking popup timers and removing them as necessary"""
+        for index in range(len(self.popups)):
+            #if timer is up, remove from list
+            if self.popups[index].update(delta_time):
+                self.popups.pop(index)
 
 def main():
     """Main function"""
