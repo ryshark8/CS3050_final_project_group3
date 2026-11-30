@@ -17,7 +17,7 @@ header_height = HEADER_HEIGHT
 
 
 class Level:
-    def __init__(self, maze):
+    def __init__(self, maze, name="level"):
         self.maze = maze
         self.rows = len(self.maze)
         self.cols = max(len(row) for row in self.maze)
@@ -26,10 +26,12 @@ class Level:
         self.board_height = self.rows * tile_size
         self.screen_width = self.board_width
         self.screen_height = self.board_height + header_height + 2 * margin
-        print(self.screen_width, self.screen_height)
+
         if DEBUG:
-            print("Rows:", len(maze))
-            print("Columns:", len(maze[0]))
+            print(
+                f"[{name}] Rows: {self.rows}, Columns: {self.cols}, "
+                f"Screen: {self.screen_width}x{self.screen_height}"
+            )
 
     # ---------------------- Ross edit ---------------------------
     # Convert grid coordinates to screen coordinates
@@ -50,6 +52,22 @@ class Level:
 
     def find_jail_center(self):
         return self.find_tile("*")
+
+    def calculate_corners(self):
+        corners = {
+            "top_left": (TILE_SIZE * 3, self.board_height - (TILE_SIZE * 3)),
+            "top_right": (
+                self.board_width - (TILE_SIZE * 3),
+                self.board_height - (TILE_SIZE * 3),
+            ),
+            "bottom_left": (TILE_SIZE * 3, TILE_SIZE * 3),
+            "bottom_right": (self.board_width - (TILE_SIZE * 3), TILE_SIZE * 3),
+        }
+
+        if DEBUG:
+            print(f"corners: {corners}")
+
+        return corners
 
     # def find_jail_center(self):
     #     jail_center = None

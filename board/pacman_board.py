@@ -27,8 +27,8 @@ class PacmanBoard:
 
         maze = self.level.maze
         cell_center = self.level.cell_center
-        # rows = self.level.rows
-        # cols = self.level.cols
+        self.rows = self.level.rows
+        self.cols = self.level.cols
 
         screen_width = self.level.screen_width
         # screen_height = self.level.screen_height
