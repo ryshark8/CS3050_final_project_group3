@@ -208,11 +208,11 @@ class Pacman(arcade.Sprite):
         # stop at walls, but keep the queued turn so it fires when the lane opens
         dx, dy, _ = self.direction
         if (dx, dy) != (0, 0) and self._blocked(dx, dy):
-            if DEBUG:
-                print(
-                    f"STOPPED by update check: dir=({dx},{dy}) at"
-                    f" ({self.center_x:.0f}, {self.center_y:.0f})"
-                )
+            # if DEBUG:
+            #     print(
+            #         f"STOPPED by update check: dir=({dx},{dy}) at"
+            #         f" ({self.center_x:.0f}, {self.center_y:.0f})"
+            #     )
             self.change_x = 0
             self.change_y = 0
 

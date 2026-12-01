@@ -5,7 +5,7 @@ from pathlib import Path
 from enum import Enum
 from collections import deque
 import arcade
-from config import TILE_SIZE, DEBUG
+from config import TILE_SIZE, DEBUG, BOARD_HEIGHT, BOARD_WIDTH
 
 
 class Ghost(arcade.Sprite):
@@ -96,6 +96,7 @@ class Ghost(arcade.Sprite):
         self.timer = 0
         self.chase_scatter_iters = 0
         self.point_value = self.POINT_VALUE
+        self.new_path = True
 
         self.level_corners = level_corners
 
@@ -173,33 +174,33 @@ class Ghost(arcade.Sprite):
 
         return ("y", distance)
 
-    def chase(self, pacman_pos):
-        """basic chasing movement"""
-        recalculate = self.destination is None or tuple(self.position) == tuple(
-            self.destination
-        )
+    # def chase(self, pacman_pos):
+    #     """basic chasing movement"""
+    #     recalculate = self.destination is None or tuple(self.position) == tuple(
+    #         self.destination
+    #     )
 
-        if recalculate:
-            target = (
-                round(pacman_pos[0] / TILE_SIZE) * TILE_SIZE,
-                round(pacman_pos[1] / TILE_SIZE) * TILE_SIZE,
-            )
+    #     if recalculate:
+    #         target = (
+    #             round(pacman_pos[0] / TILE_SIZE) * TILE_SIZE,
+    #             round(pacman_pos[1] / TILE_SIZE) * TILE_SIZE,
+    #         )
 
-            path = arcade.astar_calculate_path(
-                start_point=self.position,
-                end_point=target,  # make the target NOT pacmans position
-                astar_barrier_list=self.barrier_list,
-                diagonal_movement=False,
-            )
+    #         path = arcade.astar_calculate_path(
+    #             start_point=self.position,
+    #             end_point=target,  # make the target NOT pacmans position
+    #             astar_barrier_list=self.barrier_list,
+    #             diagonal_movement=False,
+    #         )
 
-            if path:
-                self.path = path
-                # TODO: change this logic so that it goes to more than just the
-                # first position of the path
-                standing = tuple(path[0]) == tuple(self.position)
-                self.destination = path[1] if standing and len(path) > 1 else path[0]
+    #         if path:
+    #             self.path = path
+    #             # TODO: change this logic so that it goes to more than just the
+    #             # first position of the path
+    #             standing = tuple(path[0]) == tuple(self.position)
+    #             self.destination = path[1] if standing and len(path) > 1 else path[0]
 
-        return self.move()
+    #     return self.move()
 
     # ------------- path finding helpers  --------------------
 
@@ -319,26 +320,26 @@ class Ghost(arcade.Sprite):
 
     # # ------------- movement -------------------
 
-    #     def chase(self, pacman_pos):
-    #         # check to see if we need new path
-    #         if self.can_repath():
-    #             self.repath_cooldown = self.REPATH_COOLDOWN
-    #             path = self.find_path(self.position, pacman_pos)
+    def chase(self, pacman_pos):
+        # check to see if we need new path
+        if self.can_repath():
+            self.repath_cooldown = self.REPATH_COOLDOWN
+            path = self.find_path(self.position, pacman_pos)
 
-    #             # if find_path returns None keep the old path
-    #             # and continure to follow it
-    #             if path:
-    #                 self.set_path(path)
+            # if find_path returns None keep the old path
+            # and continure to follow it
+            if path:
+                self.set_path(path)
 
-    #             self.new_path = False
+            self.new_path = False
 
-    #         direction = self.follow_path()
+        direction = self.follow_path()
 
-    #         if self.move_timer >= self.CHASE_TIME_ITER:
-    #             self.move_timer = 0
-    #             self.new_path = True
+        # if self.move_timer >= self.CHASE_TIME_ITER:
+        #     self.move_timer = 0
+        #     self.new_path = True
 
-    #         return direction
+        return direction
 
     def can_repath(self):
         """
@@ -376,90 +377,115 @@ class Ghost(arcade.Sprite):
         "scatter mode" i.e when ghosts are returning to
         their own corners briefly in between chase sessions
         """
+        #conditions for recalculation
+        has_scatter_path = self.path is not None and self.path[-1] == self.level_corners[self.assigned_corner]
 
-        # conditions for recalculation
-
-        has_scatter_path = (
-            self.path is not None
-            and self.path[-1] == self.level_corners[self.assigned_corner]
-        )
-
-        recalculate = not has_scatter_path or self.at_final_destination()
-
-        if recalculate:
-
+        #TODO make more random
+        if self.can_repath() and not has_scatter_path:
+            self.repath_cooldown = self.REPATH_COOLDOWN
             target = self.level_corners[self.assigned_corner]
-
-            path = arcade.astar_calculate_path(
-                start_point=self.position,
-                end_point=target,
-                astar_barrier_list=self.barrier_list,
-                diagonal_movement=False,
-            )
+            path = self.find_path(self.position, target)
 
             if path:
-                self.path = path
-                self.path_index = 0
+                self.set_path(path)
 
-        self.destination = self.path[self.path_index]
+            self.new_path = False
 
-        return self.move()
+        direction = self.follow_path()
 
-    # def scared(self, pacman_corner):
-    #     if self.can_repath():
-    #         self.repath_cooldown = self.REPATH_COOLDOWN
-    #         x = random.randint(
-    #             self.assigned_corner["left"], self.assigned_corner["right"]
+        return direction
+    
+    # def scatter(self):
+    #     """
+    #     "scatter mode" i.e when ghosts are returning to
+    #     their own corners briefly in between chase sessions
+    #     """
+
+    #     # conditions for recalculation
+
+    #     has_scatter_path = (
+    #         self.path is not None
+    #         and self.path[-1] == self.level_corners[self.assigned_corner]
+    #     )
+
+    #     recalculate = not has_scatter_path or self.at_final_destination()
+
+    #     if recalculate:
+
+    #         target = self.level_corners[self.assigned_corner]
+
+    #         path = arcade.astar_calculate_path(
+    #             start_point=self.position,
+    #             end_point=target,
+    #             astar_barrier_list=self.barrier_list,
+    #             diagonal_movement=False,
     #         )
-    #         y = random.randint(
-    #             self.assigned_corner["bottom"], self.assigned_corner["top"]
-    #         )
-    #         path = self.find_path(self.position, (x,y))
 
     #         if path:
-    #             self.set_path(path)
-    #             self.new_path = False
-    #         # else here would be when it is in a wall
+    #             self.path = path
+    #             self.path_index = 0
 
-    #         self.chase_timer = 0
+    #     self.destination = self.path[self.path_index]
 
-    #     direction = self.follow_path()
-
-    #     # check if we should go back to chasing yet
-    #     if self.move_timer >= self.SCATTER[1]:
-    #         self.mode = self.Mode.CHASE
-    #         self.move_timer = 0
-    #         self.new_path = True
-
-    #     return direction
+    #     return self.move()
 
     def scared(self, pacman_corner):
-        """movement for scared ghosts"""
-        recalculate = self.destination is None or tuple(self.position) == tuple(
-            self.destination
-        )
+        if self.can_repath():
+            self.repath_cooldown = self.REPATH_COOLDOWN
+            dest_corner = self.get_opposite_corner(pacman_corner)
 
-        if recalculate:
-            # find the opposite of pacmans coordinates
-            # take pacman's coordinates and flip them?? ->
-            # use AStar calculation o find the path to get there
-
-            target = self.get_opposite_corner(pacman_corner)
-
-            path = arcade.astar_calculate_path(
-                start_point=self.position,
-                end_point=target,
-                astar_barrier_list=self.barrier_list,
-                diagonal_movement=False,
-            )
+            #we want to run away from pacman, so go somewhere in the opposite corner
+            dest_corner = self.get_opposite_corner(pacman_corner)
+            x, y = self.get_random_coordinate(dest_corner)
+            
+            path = self.find_path(self.position, (x, y))
 
             if path:
-                standing = tuple(path[0]) == tuple(
-                    self.position
-                )  # first line in the path is ghost's current position
-                self.destination = path[1] if standing and len(path) > 1 else path[0]
+                if DEBUG:
+                    print("setting new scared path")
+                self.set_path(path)
+                self.new_path = False
+            # else here would be when it is in a wall
 
-        return self.move()
+            self.chase_timer = 0
+
+        direction = self.follow_path()
+
+        # # check if we should go back to chasing yet
+        # if self.move_timer >= self.SCATTER[1]:
+        #     self.mode = self.Mode.CHASE
+        #     self.move_timer = 0
+        #     self.new_path = True
+
+        return direction
+
+    # def scared(self, pacman_corner):
+    #     """movement for scared ghosts"""
+    #     recalculate = self.destination is None or tuple(self.position) == tuple(
+    #         self.destination
+    #     )
+
+    #     if recalculate:
+    #         # find the opposite of pacmans coordinates
+    #         # take pacman's coordinates and flip them?? ->
+    #         # use AStar calculation o find the path to get there
+
+    #         target = self.get_opposite_corner(pacman_corner)
+
+    #         path = arcade.astar_calculate_path(
+    #             start_point=self.position,
+    #             end_point=target,
+    #             astar_barrier_list=self.barrier_list,
+    #             diagonal_movement=False,
+    #         )
+
+    #         if path:
+    #             standing = tuple(path[0]) == tuple(
+    #                 self.position
+    #             )  # first line in the path is ghost's current position
+    #             self.destination = path[1] if standing and len(path) > 1 else path[0]
+
+    #     return self.move()
 
     def eaten(self):
         """movement for eaten ghosts"""
@@ -476,6 +502,7 @@ class Ghost(arcade.Sprite):
 
         if reached_jail:
             self.sync_with_group()
+            self.speed = self.SPEED
             return self.move()
 
         if not has_jail_path:
@@ -539,7 +566,7 @@ class Ghost(arcade.Sprite):
             print(f"pacman: {corner}")
             print(f"opposite: {opposite}")
 
-        return self.level_corners[opposite]
+        return opposite
 
     def make_scared(self):
         """allows game_logic to alter mode of ghosts for certain events"""
@@ -557,6 +584,7 @@ class Ghost(arcade.Sprite):
             self.mode = self.Mode.EATEN
             self.move_timer = 0
             self.point_value *= 2
+            self.speed *= 1.25
 
     def at_final_destination(self):
         """
@@ -652,3 +680,24 @@ class Ghost(arcade.Sprite):
 
     def reset(self):
         pass
+
+    def get_random_coordinate(self, corner):
+
+        corner_x, corner_y = self.level_corners[corner][0], self.level_corners[corner][1]
+
+        if corner_x < BOARD_WIDTH // 2:
+            x = random.randint(corner_x, BOARD_WIDTH // 2) 
+
+        else:
+            x = random.randint(BOARD_WIDTH // 2, corner_x)
+
+        if corner_y < BOARD_HEIGHT // 2: 
+            y = random.randint(corner_y, BOARD_HEIGHT // 2) 
+
+        else:
+            y = random.randint(BOARD_HEIGHT // 2, corner_y)
+
+        if DEBUG:
+            print(corner_x, corner_y)
+            print(x, y)
+        return (x, y)

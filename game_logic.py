@@ -525,6 +525,7 @@ class GameView(arcade.View):
             if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
                 ghost.mode = self.group_mode
                 ghost.move_timer = 0
+                ghost.new_path = True
 
         if DEBUG:
             print(f"SYNCED: {self.group_mode}")
