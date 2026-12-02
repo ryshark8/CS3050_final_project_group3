@@ -353,9 +353,10 @@ class GameView(arcade.View):
             print("ADDING TEXT")
             self.popups.append(Popup(str(points), self.pacman.position))
 
-    # TODO pass this as lambda into ghosts that way it doesn't have to calculate everytime
     def get_pacman_corner(self, pacman_pos):
-        """determines what quadrant of the board pacman is in"""
+        """
+        determines what quadrant of the board pacman is in
+        """
         corner = ""
         board_center = (
             (self.board.cols * TILE_SIZE) / 2,
@@ -376,10 +377,12 @@ class GameView(arcade.View):
         # handle the ghost timing (i.e switching between states)
 
         pacman_corner = self.get_pacman_corner(self.pacman.position)
+        pacman_dir = self.get_pacman_direction()
         self.ghost_list.update(
             delta_time=delta_time,
             pacman_pos=self.pacman.position,
             pacman_corner=pacman_corner,
+            pacman_dir=pacman_dir
         )
         self.update_popups(delta_time)
         self.sprites.update(delta_time)
@@ -516,7 +519,8 @@ class GameView(arcade.View):
         """For universal ghost movement"""
         self.move_timer += delta_time
 
-        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1
+        #if we've gone through all four rounds of scatter, we now only chase
+        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1 
 
         # currently in chase mode
         if self.group_mode == Ghost.Mode.CHASE:
@@ -555,6 +559,21 @@ class GameView(arcade.View):
             # if timer is up, remove from list
             if self.popups[index].update(delta_time):
                 self.popups.pop(index)
+
+    def get_pacman_direction(self):
+        """returns what direction pacman is moving in"""
+        difference_x = self.pacman.position[0] - self.pacman.last_pos[0]
+        difference_y = self.pacman.position[1] - self.pacman.last_pos[1]
+
+        #pacman only moves one direction at a time
+        if difference_x:
+            dir = ('x', 1) if difference_x > 0 else ('x', -1)
+
+        else:
+            dir = ('y', 1) if difference_y > 0 else ('y', -1)
+
+        return dir
+
 
 def main():
     """Main function"""
