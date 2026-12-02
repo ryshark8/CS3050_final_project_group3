@@ -51,22 +51,22 @@ class GameState:
 
     # Initialize for each level
     def initialize_level(self):
-        """ Intitialize the level variables """
+        """Intitialize the level variables"""
         # score is intentionally NOT reset here so it carries over between levels
         self.dots_eaten = 0
         self.mega_dots_eaten = 0
 
     # Update current score
     def add_score(self, points):
-        """ Increment the score variable """
+        """Increment the score variable"""
         self.current_score += points
 
     def collect_dot(self):
-        """ Increment the dot variables """
+        """Increment the dot variables"""
         self.dots_eaten += 1
 
     def collect_mega_dot(self):
-        """ Increment the mega dot variables """
+        """Increment the mega dot variables"""
         self.mega_dots_eaten += 1
 
     def advance_level(self):
@@ -113,7 +113,7 @@ class GamePhysics:
         self.pacman_engine = arcade.PhysicsEngineSimple(pacman, self.pacman_walls)
 
     def update_pacman(self):
-        """ Update the pacman physics """
+        """Update the pacman physics"""
         self.pacman_engine.update()
 
 
@@ -123,20 +123,20 @@ class GameObjects:
     """
 
     def __init__(self):
-        """ Init the level specific objects """
+        """Init the level specific objects"""
         self.fruit_list = None
         self.dot_list = None
         self.mega_dot_list = None
         self.num_dots = None
 
     def dot_count(self, board):
-        """ for counting dots """
+        """for counting dots"""
         self.dot_list = board.dot_list
         self.mega_dot_list = board.mega_dot_list
         self.num_dots = len(self.dot_list) + len(self.mega_dot_list)
 
     def spawn_fruit(self, current_level, position):
-        """ Spawn a fruit when the conditions have been met """
+        """Spawn a fruit when the conditions have been met"""
         if len(self.fruit_list) == 0:  # only one at a time
             kind = fruit_for_level(current_level)
             self.fruit_list.append(Fruit(kind, *position))
@@ -186,7 +186,7 @@ class GameView(arcade.View):
         self.start_view = None
 
     def setup(self):
-        """ set up the game view """
+        """set up the game view"""
         level = self.state.levels[self.state.current_level]
 
         self.board = pacman_board.PacmanBoard(level)
@@ -398,7 +398,7 @@ class GameView(arcade.View):
             delta_time=delta_time,
             pacman_pos=self.pacman.position,
             pacman_corner=pacman_corner,
-            pacman_dir=pacman_dir
+            pacman_dir=pacman_dir,
         )
         self.update_popups(delta_time)
         self.sprites.update(delta_time)
@@ -462,7 +462,6 @@ class GameView(arcade.View):
 
         for popup in self.popups:
             popup.draw()
-
 
     def on_update(self, delta_time):
         """
@@ -535,7 +534,7 @@ class GameView(arcade.View):
         """For universal ghost movement"""
         self.move_timer += delta_time
 
-        #if we've gone through all four rounds of scatter, we now only chase
+        # if we've gone through all four rounds of scatter, we now only chase
         permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1
 
         # currently in chase mode

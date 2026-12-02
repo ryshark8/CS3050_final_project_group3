@@ -136,7 +136,9 @@ class Ghost(arcade.Sprite):
 
         # update the animation
         # TODO: add condition for if direction has changed
-        if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(direction):
+        if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(
+            direction
+        ):
             animation(direction=direction)
             self.animation_timer = 0
 
@@ -153,10 +155,16 @@ class Ghost(arcade.Sprite):
         if self.center_y == self.destination[1]:
             # go down
             if self.center_y > self.jail_center[1]:
-                self.destination = (self.destination[0], self.jail_center[1] - self.height)
+                self.destination = (
+                    self.destination[0],
+                    self.jail_center[1] - self.height,
+                )
 
             else:
-                self.destination = (self.destination[0], self.jail_center[1] + self.height)
+                self.destination = (
+                    self.destination[0],
+                    self.jail_center[1] + self.height,
+                )
 
         distance = self.destination[1] - self.center_y
         speed = min(self.speed, abs(distance))
@@ -296,9 +304,11 @@ class Ghost(arcade.Sprite):
         # check to see if we need new path
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
-            target = self.get_chase_target(pacman_pos=pacman_pos, 
-                                           pacman_corner=pacman_corner, 
-                                           pacman_dir=pacman_dir)
+            target = self.get_chase_target(
+                pacman_pos=pacman_pos,
+                pacman_corner=pacman_corner,
+                pacman_dir=pacman_dir,
+            )
 
             if DEBUG:
                 print(f"target: {target}")
@@ -334,10 +344,13 @@ class Ghost(arcade.Sprite):
         "scatter mode" i.e when ghosts are returning to
         their own corners briefly in between chase sessions
         """
-        #conditions for recalculation
-        has_scatter_path = self.path is not None and self.path[-1] == self.level_corners[self.assigned_corner]
+        # conditions for recalculation
+        has_scatter_path = (
+            self.path is not None
+            and self.path[-1] == self.level_corners[self.assigned_corner]
+        )
 
-        #TODO make more random
+        # TODO make more random
         if self.can_repath() and not has_scatter_path:
             self.repath_cooldown = self.REPATH_COOLDOWN
             target = self.get_random_coordinate(self.assigned_corner)
@@ -351,16 +364,16 @@ class Ghost(arcade.Sprite):
         direction = self.follow_path()
 
         return direction
-    
+
     def scared(self, pacman_corner):
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
             dest_corner = self.get_opposite_corner(pacman_corner)
 
-            #we want to run away from pacman, so go somewhere in the opposite corner
+            # we want to run away from pacman, so go somewhere in the opposite corner
             dest_corner = self.get_opposite_corner(pacman_corner)
             x, y = self.get_random_coordinate(dest_corner)
-            
+
             path = self.find_path(self.position, (x, y))
 
             if path:
@@ -374,14 +387,11 @@ class Ghost(arcade.Sprite):
 
         return self.follow_path()
 
-
         # # check if we should go back to chasing yet
         # if self.move_timer >= self.SCATTER[1]:
         #     self.mode = self.Mode.CHASE
         #     self.move_timer = 0
         #     self.new_path = True
-
-
 
     def eaten(self):
         """movement for eaten ghosts"""
@@ -579,16 +589,19 @@ class Ghost(arcade.Sprite):
 
     def get_random_coordinate(self, corner):
 
-        corner_x, corner_y = self.level_corners[corner][0], self.level_corners[corner][1]
+        corner_x, corner_y = (
+            self.level_corners[corner][0],
+            self.level_corners[corner][1],
+        )
 
         if corner_x < BOARD_WIDTH // 2:
-            x = random.randint(corner_x, BOARD_WIDTH // 2) 
+            x = random.randint(corner_x, BOARD_WIDTH // 2)
 
         else:
             x = random.randint(BOARD_WIDTH // 2, corner_x)
 
-        if corner_y < BOARD_HEIGHT // 2: 
-            y = random.randint(corner_y, BOARD_HEIGHT // 2) 
+        if corner_y < BOARD_HEIGHT // 2:
+            y = random.randint(corner_y, BOARD_HEIGHT // 2)
 
         else:
             y = random.randint(BOARD_HEIGHT // 2, corner_y)
@@ -604,7 +617,9 @@ class Ghost(arcade.Sprite):
 
     def __direction_change(self, direction):
 
-        if self.prev_movement and direction[1] and self.prev_movement[1]: # must be nonzero  for this to work
+        if (
+            self.prev_movement and direction[1] and self.prev_movement[1]
+        ):  # must be nonzero  for this to work
             dir_prev = self.prev_movement[1] // abs(self.prev_movement[1])
             dir_curr = direction[1] // abs(direction[1])
 

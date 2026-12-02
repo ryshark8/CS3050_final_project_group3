@@ -38,45 +38,43 @@ class Inky(Ghost):
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
 
-    # there are probably a million better ways to do this but this is 
+    # there are probably a million better ways to do this but this is
     # what we're rocking with rn --sadie
 
-    #NOTE: pacman_pos not used, just for API consistency
+    # NOTE: pacman_pos not used, just for API consistency
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """Inky goes toward the corner of the board that pacman is moving toward"""
         match pacman_corner:
 
-            case ("top_left"):
-                if pacman_dir == ('x', 1):
+            case "top_left":
+                if pacman_dir == ("x", 1):
                     dest = "top_right"
-                elif pacman_dir == ('y', -1):
+                elif pacman_dir == ("y", -1):
                     dest = "bottom_left"
                 else:
                     dest = pacman_corner
             case "top_right":
-                if pacman_dir == ('x', -1):
+                if pacman_dir == ("x", -1):
                     dest = "top_left"
-                elif pacman_dir == ('y', -1):
+                elif pacman_dir == ("y", -1):
                     dest = "bottom_left"
                 else:
                     dest = pacman_corner
 
             case "bottom_left":
-                if pacman_dir == ('y', 1):
+                if pacman_dir == ("y", 1):
                     dest = "top_left"
-                elif pacman_dir == ('x', 1):
+                elif pacman_dir == ("x", 1):
                     dest = "bottom_right"
                 else:
                     dest = pacman_corner
 
             case "bottom_right":
-                if pacman_dir == ('y', 1):
+                if pacman_dir == ("y", 1):
                     dest = "top_right"
-                elif pacman_dir == ('x', -1):
+                elif pacman_dir == ("x", -1):
                     dest = "bottom_left"
                 else:
                     dest = pacman_corner
 
         return self.get_random_coordinate(dest)
-
-    

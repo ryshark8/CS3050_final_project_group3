@@ -39,11 +39,11 @@ class Pinky(Ghost):
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """Pinky aims 4 tiles ahead of wherever pacman is facing"""
-        # pacman_dir[1] contains either 1 or -1 
-        dist = pacman_dir[1] * TILE_SIZE * 4 
+        # pacman_dir[1] contains either 1 or -1
+        dist = pacman_dir[1] * TILE_SIZE * 4
 
         # editing the x coordinate
-        if pacman_dir[0] == 'x':
+        if pacman_dir[0] == "x":
 
             if 0 < pacman_dir[1] + dist < 477:
                 target = (pacman_pos[0] + dist, pacman_pos[1])
@@ -58,9 +58,6 @@ class Pinky(Ghost):
             else:
                 return pacman_pos
 
-        return target 
-
-
+        return target
 
         # editing the y coordinate
-        

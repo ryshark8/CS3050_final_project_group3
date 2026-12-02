@@ -1,9 +1,11 @@
 import arcade
 
+
 class Popup:
     """
     Score popups that appear throughout the game
     """
+
     TIME_LIMIT = 1
 
     def __init__(self, text, position):
@@ -13,12 +15,9 @@ class Popup:
             position[0],
             position[1],
             arcade.color.WHITE,
-            font_size = 10,
-            anchor_x="center"
+            font_size=10,
+            anchor_x="center",
         )
-
-
-
 
     def update(self, delta_time):
         """keeps the text timer going"""

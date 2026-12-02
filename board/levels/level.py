@@ -55,15 +55,13 @@ class Level:
 
     def calculate_corners(self):
         corners = {
-            "top_left": (TILE_SIZE * 3, 
-                         self.board_height - (TILE_SIZE * 3)),
+            "top_left": (TILE_SIZE * 3, self.board_height - (TILE_SIZE * 3)),
             "top_right": (
                 self.board_width - (TILE_SIZE * 3),
                 self.board_height - (TILE_SIZE * 3),
             ),
             "bottom_left": (TILE_SIZE * 3, TILE_SIZE * 3),
-            "bottom_right": (self.board_width - (TILE_SIZE * 3), 
-                             TILE_SIZE * 3),
+            "bottom_right": (self.board_width - (TILE_SIZE * 3), TILE_SIZE * 3),
         }
 
         if DEBUG:
