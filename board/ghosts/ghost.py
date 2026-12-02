@@ -16,7 +16,7 @@ class Ghost(arcade.Sprite):
     FRAME_DURATION = 0.5
     CHASE_TIME_ITER = 4  # time between path recalculations when chasing pacman
     CHASE_TIME_TOTAL = 10
-    SCATTER = [2, 2, 4, 4]
+    SCATTER = [3, 3, 2, 2]
     SCARED_TIME = 6
     SPEED = 2
     POINT_VALUE = 200
@@ -31,8 +31,6 @@ class Ghost(arcade.Sprite):
         EATEN = "eaten"
 
     group_mode = Mode.SCATTER
-
-    REPATH_COOLDOWN = 0.25
 
     REPATH_COOLDOWN = 0.25
 
@@ -94,13 +92,14 @@ class Ghost(arcade.Sprite):
         self.assigned_corner = None
         self.recalculate = True
         self.timer = 0
-        self.chase_scatter_iters = 0
         self.point_value = self.POINT_VALUE
         self.new_path = True
+        self.prev_movement = None
+        self.dir_change = False
 
         self.level_corners = level_corners
 
-    def update(self, delta_time, pacman_pos, pacman_corner):
+    def update(self, delta_time, pacman_pos, pacman_corner, pacman_dir):
         """
         updating ghost position and animation
         """
@@ -116,7 +115,7 @@ class Ghost(arcade.Sprite):
                 animation = self.classic_animation
 
             case "chase":
-                direction = self.chase(pacman_pos)
+                direction = self.chase(pacman_pos, pacman_corner, pacman_dir)
                 animation = self.classic_animation
 
             case "scatter":
@@ -137,10 +136,11 @@ class Ghost(arcade.Sprite):
 
         # update the animation
         # TODO: add condition for if direction has changed
-        if self.animation_timer >= self.FRAME_DURATION:
+        if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(direction):
             animation(direction=direction)
             self.animation_timer = 0
 
+        self.prev_movement = direction
         self.move_timer += delta_time
         self.elapsed_time += delta_time
         self.animation_timer += delta_time
@@ -153,10 +153,10 @@ class Ghost(arcade.Sprite):
         if self.center_y == self.destination[1]:
             # go down
             if self.center_y > self.jail_center[1]:
-                self.destination[1] = self.jail_center[1] - self.height
+                self.destination = (self.destination[0], self.jail_center[1] - self.height)
 
             else:
-                self.destination[1] = self.jail_center[1] + self.height
+                self.destination = (self.destination[0], self.jail_center[1] + self.height)
 
         distance = self.destination[1] - self.center_y
         speed = min(self.speed, abs(distance))
@@ -165,42 +165,14 @@ class Ghost(arcade.Sprite):
 
         # to help avoid not having a path once chasing starts
         if self.path is None and self.elapsed_time >= self.jail_time // 2:
-            self.path = arcade.astar_calculate_path(
-                start_point=self.position,
-                end_point=pacman_pos,
-                astar_barrier_list=self.barrier_list,
-                diagonal_movement=False,
-            )
+            path = self.find_path(self.position, pacman_pos)
+
+            # if find_path returns None keep the old path
+            # and continure to follow it
+            if path:
+                self.set_path(path)
 
         return ("y", distance)
-
-    # def chase(self, pacman_pos):
-    #     """basic chasing movement"""
-    #     recalculate = self.destination is None or tuple(self.position) == tuple(
-    #         self.destination
-    #     )
-
-    #     if recalculate:
-    #         target = (
-    #             round(pacman_pos[0] / TILE_SIZE) * TILE_SIZE,
-    #             round(pacman_pos[1] / TILE_SIZE) * TILE_SIZE,
-    #         )
-
-    #         path = arcade.astar_calculate_path(
-    #             start_point=self.position,
-    #             end_point=target,  # make the target NOT pacmans position
-    #             astar_barrier_list=self.barrier_list,
-    #             diagonal_movement=False,
-    #         )
-
-    #         if path:
-    #             self.path = path
-    #             # TODO: change this logic so that it goes to more than just the
-    #             # first position of the path
-    #             standing = tuple(path[0]) == tuple(self.position)
-    #             self.destination = path[1] if standing and len(path) > 1 else path[0]
-
-    #     return self.move()
 
     # ------------- path finding helpers  --------------------
 
@@ -320,11 +292,17 @@ class Ghost(arcade.Sprite):
 
     # # ------------- movement -------------------
 
-    def chase(self, pacman_pos):
+    def chase(self, pacman_pos, pacman_corner, pacman_dir):
         # check to see if we need new path
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
-            path = self.find_path(self.position, pacman_pos)
+            target = self.get_chase_target(pacman_pos=pacman_pos, 
+                                           pacman_corner=pacman_corner, 
+                                           pacman_dir=pacman_dir)
+
+            if DEBUG:
+                print(f"target: {target}")
+            path = self.find_path(self.position, target)
 
             # if find_path returns None keep the old path
             # and continure to follow it
@@ -351,27 +329,6 @@ class Ghost(arcade.Sprite):
 
     # ------------- movement -------------------
 
-    # def chase(self, pacman_pos):
-    #     # check to see if we need new path
-    #     if self.can_repath():
-    #         self.repath_cooldown = self.REPATH_COOLDOWN
-    #         path = self.find_path(self.position, pacman_pos)
-
-    #         # if find_path returns None keep the old path
-    #         # and continure to follow it
-    #         if path:
-    #             self.set_path(path)
-
-    #         self.new_path = False
-
-    #     direction = self.follow_path()
-
-    #     if self.move_timer >= self.CHASE_TIME_ITER:
-    #         self.move_timer = 0
-    #         self.new_path = True
-
-    #     return direction
-
     def scatter(self):
         """
         "scatter mode" i.e when ghosts are returning to
@@ -383,7 +340,7 @@ class Ghost(arcade.Sprite):
         #TODO make more random
         if self.can_repath() and not has_scatter_path:
             self.repath_cooldown = self.REPATH_COOLDOWN
-            target = self.level_corners[self.assigned_corner]
+            target = self.get_random_coordinate(self.assigned_corner)
             path = self.find_path(self.position, target)
 
             if path:
@@ -395,40 +352,6 @@ class Ghost(arcade.Sprite):
 
         return direction
     
-    # def scatter(self):
-    #     """
-    #     "scatter mode" i.e when ghosts are returning to
-    #     their own corners briefly in between chase sessions
-    #     """
-
-    #     # conditions for recalculation
-
-    #     has_scatter_path = (
-    #         self.path is not None
-    #         and self.path[-1] == self.level_corners[self.assigned_corner]
-    #     )
-
-    #     recalculate = not has_scatter_path or self.at_final_destination()
-
-    #     if recalculate:
-
-    #         target = self.level_corners[self.assigned_corner]
-
-    #         path = arcade.astar_calculate_path(
-    #             start_point=self.position,
-    #             end_point=target,
-    #             astar_barrier_list=self.barrier_list,
-    #             diagonal_movement=False,
-    #         )
-
-    #         if path:
-    #             self.path = path
-    #             self.path_index = 0
-
-    #     self.destination = self.path[self.path_index]
-
-    #     return self.move()
-
     def scared(self, pacman_corner):
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
@@ -449,7 +372,8 @@ class Ghost(arcade.Sprite):
 
             self.chase_timer = 0
 
-        direction = self.follow_path()
+        return self.follow_path()
+
 
         # # check if we should go back to chasing yet
         # if self.move_timer >= self.SCATTER[1]:
@@ -457,35 +381,7 @@ class Ghost(arcade.Sprite):
         #     self.move_timer = 0
         #     self.new_path = True
 
-        return direction
 
-    # def scared(self, pacman_corner):
-    #     """movement for scared ghosts"""
-    #     recalculate = self.destination is None or tuple(self.position) == tuple(
-    #         self.destination
-    #     )
-
-    #     if recalculate:
-    #         # find the opposite of pacmans coordinates
-    #         # take pacman's coordinates and flip them?? ->
-    #         # use AStar calculation o find the path to get there
-
-    #         target = self.get_opposite_corner(pacman_corner)
-
-    #         path = arcade.astar_calculate_path(
-    #             start_point=self.position,
-    #             end_point=target,
-    #             astar_barrier_list=self.barrier_list,
-    #             diagonal_movement=False,
-    #         )
-
-    #         if path:
-    #             standing = tuple(path[0]) == tuple(
-    #                 self.position
-    #             )  # first line in the path is ghost's current position
-    #             self.destination = path[1] if standing and len(path) > 1 else path[0]
-
-    #     return self.move()
 
     def eaten(self):
         """movement for eaten ghosts"""
@@ -701,3 +597,18 @@ class Ghost(arcade.Sprite):
             print(corner_x, corner_y)
             print(x, y)
         return (x, y)
+
+    def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
+        """unique for each child class"""
+        pass
+
+    def __direction_change(self, direction):
+
+        if self.prev_movement and direction[1] and self.prev_movement[1]: # must be nonzero  for this to work
+            dir_prev = self.prev_movement[1] // abs(self.prev_movement[1])
+            dir_curr = direction[1] // abs(direction[1])
+
+            if direction[0] != self.prev_movement[0] or dir_curr != dir_prev:
+                return True
+
+        return False

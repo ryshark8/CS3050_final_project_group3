@@ -79,12 +79,14 @@ class Pacman(arcade.Sprite):
         self.walls = None
         self.direction = (0, 0, 0)
         self.next_direction = (0, 0, 0)
-        self._last_pos = (x, y)
+        self.last_pos = (x, y)
 
         # scale the image so he is RADIUS * 2 pixels wide
         self.scale = (RADIUS * 2) / self.open_texture.width
 
         self.mouth_timer = 0.0
+
+        #
 
     def start_death_animation(self):
         """Start the death animation"""
@@ -220,8 +222,8 @@ class Pacman(arcade.Sprite):
         self.center_y = max(RADIUS, min(WINDOW_HEIGHT - RADIUS, self.center_y))
 
         # mouth animation
-        moving = (self.center_x, self.center_y) != self._last_pos
-        self._last_pos = (self.center_x, self.center_y)
+        moving = (self.center_x, self.center_y) != self.last_pos
+        self.last_pos = (self.center_x, self.center_y)
         if moving:
             self.mouth_timer += delta_time
             if self.mouth_timer >= MOUTH_INTERVAL:
