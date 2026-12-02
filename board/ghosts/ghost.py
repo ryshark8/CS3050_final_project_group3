@@ -135,7 +135,6 @@ class Ghost(arcade.Sprite):
                 animation = self.scared_animation
 
         # update the animation
-        # TODO: add condition for if direction has changed
         if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(
             direction
         ):
@@ -301,6 +300,9 @@ class Ghost(arcade.Sprite):
     # # ------------- movement -------------------
 
     def chase(self, pacman_pos, pacman_corner, pacman_dir):
+        """
+        movement for when the ghosts are in chase mode
+        """
         # check to see if we need new path
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
@@ -329,14 +331,6 @@ class Ghost(arcade.Sprite):
 
         return direction
 
-    def can_repath(self):
-        """
-        True if this ghost is allowed to run find_path this frame
-        doing this because I was calling it too often, making the
-        frames slow down a ton
-        """
-        return self.new_path and self.repath_cooldown <= 0
-
     # ------------- movement -------------------
 
     def scatter(self):
@@ -350,7 +344,6 @@ class Ghost(arcade.Sprite):
             and self.path[-1] == self.level_corners[self.assigned_corner]
         )
 
-        # TODO make more random
         if self.can_repath() and not has_scatter_path:
             self.repath_cooldown = self.REPATH_COOLDOWN
             target = self.get_random_coordinate(self.assigned_corner)
@@ -366,6 +359,9 @@ class Ghost(arcade.Sprite):
         return direction
 
     def scared(self, pacman_corner):
+        """
+        movement pattern for ghosts in scared mode
+        """
         if self.can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
             dest_corner = self.get_opposite_corner(pacman_corner)
@@ -412,8 +408,6 @@ class Ghost(arcade.Sprite):
             return self.move()
 
         if not has_jail_path:
-
-            target = self.level_corners[self.assigned_corner]
 
             path = arcade.astar_calculate_path(
                 start_point=tuple(self.position),
@@ -482,7 +476,6 @@ class Ghost(arcade.Sprite):
             self.mode = self.Mode.SCARED
             self.move_timer = 0
             self.speed *= 0.75
-        return
 
     def make_eaten(self):
         """allows game logic to put ghost in eaten mode when there is a collision"""
@@ -494,8 +487,9 @@ class Ghost(arcade.Sprite):
 
     def at_final_destination(self):
         """
-        helper function to see if the ghost should move to the next path index & if path should be recalculated.
-        returns True if a new path needs to be recalculated, otherwise returns false
+        helper function to see if the ghost should move to the next path index & 
+        if path should be recalculated. returns True if a new path needs to be 
+        recalculated, otherwise returns false
         """
 
         # conditions for recalculation
@@ -514,13 +508,13 @@ class Ghost(arcade.Sprite):
 
         return False
 
-    """
-    animation helper functions
-    """
+    
+    # ------- animation helper functions --------
+    
 
     def classic_animation(self, direction):
         """animations for chase and scatter mode"""
-        if direction[0] == "x":
+        if direction[0] == 'x':
             if direction[1] > 0:
                 self.textures = self.frames["right"]
             else:
@@ -571,7 +565,6 @@ class Ghost(arcade.Sprite):
             else:
                 self.texture = self.frames["eyes_down"]
 
-        return
 
     def update_texture_index(self):
         """helper fucntion to keep animation functions clean"""
@@ -579,16 +572,22 @@ class Ghost(arcade.Sprite):
         self.texture = self.textures[self.cur_texture_index]
 
     def sync_with_group(self):
-        """when ghost reaches jail after being eaten, movement pattern must sync with the timer in game_logic"""
+        """
+        when ghost reaches jail after being eaten, movement 
+        pattern must sync with the timer in game_logic
+        """
         self.mode = self.group_mode
 
-    """for resetting the game, will be overwritting in child classes"""
+    
 
     def reset(self):
+        """for resetting the game, will be overwritting in child classes"""
         pass
 
     def get_random_coordinate(self, corner):
-
+        """
+        returns a random coordinate withing a particular graph corner
+        """
         corner_x, corner_y = (
             self.level_corners[corner][0],
             self.level_corners[corner][1],
@@ -613,7 +612,7 @@ class Ghost(arcade.Sprite):
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """unique for each child class"""
-        pass
+        return
 
     def __direction_change(self, direction):
 

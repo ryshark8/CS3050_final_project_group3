@@ -2,7 +2,6 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import TILE_SIZE
 
 
 class Inky(Ghost):
@@ -30,6 +29,9 @@ class Inky(Ghost):
         self.assigned_corner = "bottom_right"
 
     def reset(self):
+        """
+        sends Clyde back to jail during respawn
+        """
         self.center_x = self.jail_center[0] - (self.width + 15)
         self.center_y = self.jail_center[1]
 

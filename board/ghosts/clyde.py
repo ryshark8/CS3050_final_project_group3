@@ -27,6 +27,7 @@ class Clyde(Ghost):
         self.assigned_corner = "bottom_left"
 
     def reset(self):
+        """sends Clyde back to jail during respawn"""
         self.center_x = self.jail_center[0] + self.width + 15
         self.center_y = self.jail_center[1]
 
@@ -62,7 +63,7 @@ class Clyde(Ghost):
             print(f"x_difference: {abs(ghost_x - pacman_x)}")
             print(f"y_difference: {abs(ghost_y - pacman_y)}")
 
-            print(f"result: {abs(ghost_x - pacman_x) <= boundary and 
+            print(f"result: {abs(ghost_x - pacman_x) <= boundary and
                 abs(ghost_y - pacman_y) <= boundary}")
 
         return (

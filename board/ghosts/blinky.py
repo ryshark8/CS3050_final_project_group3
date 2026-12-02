@@ -21,6 +21,9 @@ class Blinky(Ghost):
         self.assigned_corner = "top_left"
 
     def reset(self):
+        """
+        sends blinky back to start during respawn
+        """
         self.center_x = self.jail_center[0]
         self.center_y = self.jail_center[1] + self.width + 20
 

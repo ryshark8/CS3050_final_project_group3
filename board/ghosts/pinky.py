@@ -28,6 +28,9 @@ class Pinky(Ghost):
         self.assigned_corner = "top_right"
 
     def reset(self):
+        """
+        Sends pinky back to jail when the level is over
+        """
         self.center_x = self.jail_center[0]
         self.center_y = self.jail_center[1]
 
