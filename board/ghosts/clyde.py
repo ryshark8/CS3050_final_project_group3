@@ -8,48 +8,28 @@ class Clyde(Ghost):
     """class for orange ghost"""
 
     JAIL_TIME = 15
+    RESET_JAIL_TIME = 6
 
-    def __init__(self, jail_center, board_rows, board_cols):
+    def __init__(self, jail_center, level_corners):
 
-        super().__init__(jail_center, sprite_files=Path("images/ghosts/clyde"))
+        super().__init__(
+            jail_center,
+            sprite_files=Path("images/ghosts/clyde"),
+            level_corners=level_corners,
+        )
 
         self.center_x = self.jail_center[0] + self.width + 15
         self.center_y = self.jail_center[1]
         self.jail_time = self.JAIL_TIME
 
-        self.destination = [self.center_x, self.jail_center[1] - 12]
+        self.destination = [self.center_x, self.jail_center[1] - self.height]
+        self.assigned_corner = "bottom_left"
 
-    # def chase(self, pacman_pos):
+    def reset(self):
+        self.center_x = self.jail_center[0] + self.width + 15
+        self.center_y = self.jail_center[1]
 
-    #     if self.path == None:
-    #         self.path = arcade.astar_calculate_path(
-    #             start_point=self.position,
-    #             end_point=pacman_pos,
-    #             astar_barrier_list=self.barrier_list,
-    #             diagonal_movement=False,
-    #         )
-    #     print(self.path)
-    #     self.destination = self.path[self.path_pos]
-
-    #     #check to see if we've reached the next point on the path
-    #     if self.position == self.destination:
-    #         self.path_pos += 1
-    #         self.destination = self.path[self.path_pos]
-
-    #     x_diff = self.destination[0] - self.center_x
-    #     y_diff = self.destination[1] - self.center_y
-
-    #     #can only move orthogonally
-    #     if x_diff:
-    #         speed = min(self.speed, abs(x_diff))
-    #         sign = (x_diff > 0) - (x_diff < 0)
-    #         self.center_x += speed * sign
-    #         direction = ('x', x_diff)
-
-    #     elif y_diff:
-    #         speed = min(self.speed, abs(y_diff))
-    #         sign = (y_diff > 0) - (y_diff < 0)
-    #         self.center_y += speed * sign
-    #         direction = ('y', y_diff)
-
-    #     return direction
+        self.mode = self.Mode.JAIL
+        self.jail_time = self.RESET_JAIL_TIME
+        self.destination = [self.center_x, self.jail_center[1] - self.height]
+        self.move_timer = 0

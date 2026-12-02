@@ -21,10 +21,13 @@ from board.ghosts.blinky import Blinky
 from board.ghosts.pinky import Pinky
 from board.ghosts.inky import Inky
 from board.ghosts.clyde import Clyde
+from board.ghosts.ghost import Ghost
 
 from pacman import Pacman
 
 from board.screens import StartView, GameOverView, Leaderboard
+
+from board.popup import Popup
 
 from config import (
     BOARD_WIDTH,
@@ -37,11 +40,15 @@ from config import (
     DEBUG,
 )
 
+
 class GameState:
     """Initialize game state variables"""
 
     def __init__(self):
-        self.levels = [Level(level1_board.maze, "level One"), Level(level2_board.maze, "Level Two")]
+        self.levels = [
+            Level(level1_board.maze, "level One"),
+            Level(level2_board.maze, "Level Two"),
+        ]
         self.current_level = 0
         self.current_score = 0
         self.dots_eaten = 0
@@ -189,17 +196,21 @@ class GameView(arcade.View):
         self.eat_fruit = arcade.load_sound("sounds/eatfruit.wav")
         self.eat_ghost = arcade.load_sound("sounds/eatghost.wav")
 
-
         self.state.dots_eaten = 0
         self.state.mega_dots_eaten = 0
         self.next_fruit_index = 0
         self.objects.dot_count(self.board)
+        self.popups = []
+
+        if DEBUG:
+            print(level.rows, level.cols)
 
         self.create_pacman()
         self.create_ghosts(
             jail_center=level.find_jail_center(),
-            board_rows=level.rows,
+            level_corners=level.calculate_corners(),
             board_cols=level.cols,
+            board_rows=level.rows,
         )
 
     def get_spawn_point(self):
@@ -220,16 +231,21 @@ class GameView(arcade.View):
             self.pacman, self.board.wall_list, self.board.ghost_wall_list
         )
 
-    def create_ghosts(self, jail_center, board_cols, board_rows):
+    def create_ghosts(self, jail_center, level_corners, board_rows, board_cols):
+        # attributes needed for ghost movement later
+        self.move_timer = 0
+        self.group_mode = Ghost.Mode.SCATTER
+        self.scatter_index = 0
 
+        # intializing ghosts
         self.ghost_list = arcade.SpriteList()
 
         self.ghost_list.extend(
             [
-                Blinky(jail_center),
-                Inky(jail_center, board_cols=board_cols, board_rows=board_rows),
-                Pinky(jail_center, board_cols=board_cols, board_rows=board_rows),
-                Clyde(jail_center, board_cols=board_cols, board_rows=board_rows),
+                Blinky(jail_center, level_corners),
+                Inky(jail_center, level_corners),
+                Pinky(jail_center, level_corners),
+                Clyde(jail_center, level_corners),
             ]
         )
 
@@ -257,16 +273,25 @@ class GameView(arcade.View):
     # handle what happens when ghost and pacman collide
     def handle_ghost_collision(self, ghost_list):
         for ghost in ghost_list:
-            # TODO: this is where the ghost eaten logic should go!
-            if ghost:  # is frightened
-                # respawn the ghost
-                # add to the score
-                if DEBUG:
-                    print("Pacman hit a ghost, now he has to die.")
-                self.pacman.loose_life()
-                arcade.play_sound(self.death) # putting this here to test it
-            else:
-                pass
+            if ghost:
+                if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
+                    self.add_score(ghost.point_value, text=True)
+                    ghost.make_eaten()
+                    if DEBUG:
+                        print("EATEN")
+
+                elif ghost.mode in (
+                    Ghost.Mode.SCATTER,
+                    Ghost.Mode.CHASE,
+                ):  # pacman dies
+                    if DEBUG:
+                        print("Pacman hit a ghost, now he has to die.")
+                    self.pacman.loose_life()
+                    self.respawn_ghosts()
+                    arcade.play_sound(self.death)
+
+                else:  # if ghost in eaten mode, it doesn't matter if there is collision
+                    pass
 
     # handle dot collision
     def handle_dot_collision(self, hit_list):
@@ -291,8 +316,9 @@ class GameView(arcade.View):
             if self.state.dots_eaten in (70, 140):
                 self.spawn_fruit()
 
-
-            if (self.state.dots_eaten + self.state.mega_dots_eaten) == self.objects.num_dots:
+            if (
+                self.state.dots_eaten + self.state.mega_dots_eaten
+            ) == self.objects.num_dots:
                 self.state.advance_level()
 
                 if self.state.current_level < len(self.state.levels):
@@ -307,6 +333,8 @@ class GameView(arcade.View):
             self.add_score(50)
             mega_dot.remove_from_sprite_lists()
 
+            for ghost in self.ghost_list:
+                ghost.make_scared()
             # play the sound effect!!!!
             arcade.play_sound(self.chomp)
 
@@ -316,14 +344,43 @@ class GameView(arcade.View):
                     f"Mega Dots eaten: {self.state.mega_dots_eaten}"
                 )
 
-    def add_score(self, points):
+    def add_score(self, points, text=False):
         self.state.add_score(points)
-
         self.board.current_score_number.text = str(self.state.current_score)
 
-    def update_game(self, delta_time):
-        self.ghost_list.update(delta_time=delta_time, pacman_pos=self.pacman.position)
+        if text:
+            print("ADDING TEXT")
+            self.popups.append(Popup(str(points), self.pacman.position))
 
+    # TODO pass this as lambda into ghosts that way it doesn't have to calculate everytime
+    def get_pacman_corner(self, pacman_pos):
+        """determines what quadrant of the board pacman is in"""
+        corner = ""
+        board_center = (
+            (self.board.cols * TILE_SIZE) / 2,
+            (self.board.rows * TILE_SIZE) / 2,
+        )
+        if pacman_pos[0] > board_center[0]:
+            corner = "top_right" if pacman_pos[1] > board_center[1] else "bottom_right"
+
+        else:
+            corner = (
+                "top_left" if pacman_pos[1] > board_center[1] / 2 else "bottom_right"
+            )
+
+        return corner
+
+    def update_game(self, delta_time):
+
+        # handle the ghost timing (i.e switching between states)
+
+        pacman_corner = self.get_pacman_corner(self.pacman.position)
+        self.ghost_list.update(
+            delta_time=delta_time,
+            pacman_pos=self.pacman.position,
+            pacman_corner=pacman_corner,
+        )
+        self.update_popups(delta_time)
         self.sprites.update(delta_time)
         self.physics.update_pacman()
 
@@ -356,7 +413,7 @@ class GameView(arcade.View):
         )
 
         for fruit in hit_fruits:
-            self.add_score(fruit.points)
+            self.add_score(fruit.points, text=True)
             arcade.play_sound(self.eat_fruit)
             fruit.remove_from_sprite_lists()
 
@@ -383,12 +440,20 @@ class GameView(arcade.View):
         self.sprites.draw()
         self.objects.fruit_list.draw()
 
+        for popup in self.popups:
+            popup.draw()
+
+
     def on_update(self, delta_time):
         """
         All the logic to move, and the game logic goes here.
         Normally, you'll call update() on the sprite lists that
         need it.
         """
+
+        # ghosts toggle between CHASE and SCATTER as a group
+        self.update_group_mode(delta_time)
+
         if self.pacman.is_dying:
             self.pacman.update_death(delta_time)
 
@@ -439,10 +504,56 @@ class GameView(arcade.View):
         """display the game over screen"""
         self.theme = arcade.load_sound("sounds/theme.mp3")
         self.theme_player = arcade.play_sound(self.theme, loop=True)
-
-        game_over = GameOverView(lambda username: self.start_game(window, username),
-                                 self.username, self.state.current_score)
+        game_over = GameOverView(
+            lambda username: self.start_game(window, username),
+            self.username,
+            self.state.current_score,
+        )
         window.show_view(game_over)
+
+    def update_group_mode(self, delta_time):
+        """For universal ghost movement"""
+        self.move_timer += delta_time
+
+        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1
+
+        # currently in chase mode
+        if self.group_mode == Ghost.Mode.CHASE:
+
+            if self.move_timer >= Ghost.CHASE_TIME_TOTAL and not permanent_chase:
+                self.move_timer = 0
+                self.group_mode = Ghost.Mode.SCATTER
+                self.scatter_index += 1
+                self.sync_ghosts()
+
+        # or in scatter mode
+        elif self.group_mode == Ghost.Mode.SCATTER:
+
+            if self.move_timer >= Ghost.SCATTER[self.scatter_index]:
+                self.move_timer = 0
+                self.group_mode = Ghost.Mode.CHASE
+                self.sync_ghosts()
+
+    def sync_ghosts(self):
+        for ghost in self.ghost_list:
+            if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
+                ghost.mode = self.group_mode
+                ghost.move_timer = 0
+                ghost.new_path = True
+
+        if DEBUG:
+            print(f"SYNCED: {self.group_mode}")
+
+    def respawn_ghosts(self):
+        for ghost in self.ghost_list:
+            ghost.reset()
+
+    def update_popups(self, delta_time):
+        """checking popup timers and removing them as necessary"""
+        for index in range(len(self.popups)):
+            #if timer is up, remove from list
+            if self.popups[index].update(delta_time):
+                self.popups.pop(index)
 
 def main():
     """Main function"""
