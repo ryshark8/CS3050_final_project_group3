@@ -14,7 +14,7 @@ import arcade
 # some file imports
 from board import pacman_board
 from board.levels.level import Level
-from board.levels import level1_board, level2_board, level
+from board.levels import level1_board, level2_board, level3_board
 from board.dots_and_fruits.fruits import Fruit, fruit_for_level, LEVEL_FRUIT
 
 from board.ghosts.blinky import Blinky
@@ -48,6 +48,7 @@ class GameState:
         self.levels = [
             Level(level1_board.maze, "level One"),
             Level(level2_board.maze, "Level Two"),
+            Level(level3_board.maze, "Level Three"),
         ]
         self.current_level = 0
         self.current_score = 0
