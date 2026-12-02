@@ -49,21 +49,29 @@ class GameState:
 
     # Initialize for each level
     def initialize_level(self):
+        """ Intitialize the level variables """
         # score is intentionally NOT reset here so it carries over between levels
         self.dots_eaten = 0
         self.mega_dots_eaten = 0
 
     # Update current score
     def add_score(self, points):
+        """ Increment the score variable """
         self.current_score += points
 
     def collect_dot(self):
+        """ Increment the dot variables """
         self.dots_eaten += 1
 
     def collect_mega_dot(self):
+        """ Increment the mega dot variables """
         self.mega_dots_eaten += 1
 
     def advance_level(self):
+        """
+        move the user up a level when they
+        have met the conditions
+        """
         if self.current_level < len(self.levels) - 1:
             self.current_level += 1
         else:
@@ -81,15 +89,15 @@ class GamePhysics:
         self.barrier_list = None
 
     def pacman_physics(self, pacman, wall_list, ghost_wall_list):
-
-        # was this:
-        # self.pacman_walls = arcade.SpriteList()
-        # basically what I learned is that this is bad
-        # it copies all of the walls into a plain list
-        # then when we do a collision check we have to loop over
-        # all of the walls which is about 1500, eeek
-        # my hope is that this fixes it
-        # commenting because we might need to do the same thing for ghosts
+        """
+        was self.pacman_walls = arcade.SpriteList()
+        basically what I learned is that this is bad
+        it copies all of the walls into a plain list
+        then when we do a collision check we have to loop over
+        all of the walls which is about 1500, eeek
+        my hope is that this fixes it
+        commenting because we might need to do the same thing for ghosts
+        """
 
         self.pacman_walls = arcade.SpriteList(
             use_spatial_hash=True, spatial_hash_cell_size=32
@@ -103,24 +111,30 @@ class GamePhysics:
         self.pacman_engine = arcade.PhysicsEngineSimple(pacman, self.pacman_walls)
 
     def update_pacman(self):
+        """ Update the pacman physics """
         self.pacman_engine.update()
 
 
 class GameObjects:
+    """
+    All the objects we need for the game
+    """
 
     def __init__(self):
+        """ Init the level specific objects """
         self.fruit_list = None
         self.dot_list = None
         self.mega_dot_list = None
         self.num_dots = None
 
     def dot_count(self, board):
+        """ for counting dots """
         self.dot_list = board.dot_list
         self.mega_dot_list = board.mega_dot_list
         self.num_dots = len(self.dot_list) + len(self.mega_dot_list)
 
     def spawn_fruit(self, current_level, position):
-
+        """ Spawn a fruit when the conditions have been met """
         if len(self.fruit_list) == 0:  # only one at a time
             kind = fruit_for_level(current_level)
             self.fruit_list.append(Fruit(kind, *position))
@@ -153,7 +167,7 @@ class GameView(arcade.View):
         self.next_fruit_index = 0
 
     def setup(self):
-
+        """ set up the game view """
         level = self.state.levels[self.state.current_level]
 
         self.board = pacman_board.PacmanBoard(level)
