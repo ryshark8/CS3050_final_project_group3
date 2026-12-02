@@ -15,25 +15,19 @@ import arcade
 from board import pacman_board
 from board.levels.level import Level
 from board.levels import level1_board, level2_board, level3_board
-from board.dots_and_fruits.fruits import Fruit, fruit_for_level, LEVEL_FRUIT
-
+from board.dots_and_fruits.fruits import Fruit, fruit_for_level
 from board.ghosts.blinky import Blinky
 from board.ghosts.pinky import Pinky
 from board.ghosts.inky import Inky
 from board.ghosts.clyde import Clyde
 from board.ghosts.ghost import Ghost
+from board.screens import StartView, GameOverView
+from board.popup import Popup
 
 from pacman import Pacman
 
-from board.screens import StartView, GameOverView, Leaderboard
-
-from board.popup import Popup
-
 from config import (
-    BOARD_WIDTH,
-    BOARD_HEIGHT,
     TILE_SIZE,
-    MARGIN,
     WINDOW_WIDTH,
     WINDOW_HEIGHT,
     WINDOW_TITLE,
@@ -174,6 +168,23 @@ class GameView(arcade.View):
 
         self.next_fruit_index = 0
 
+        # sounds (loaded in setup)
+        self.chomp = None
+        self.death = None
+        self.eat_fruit = None
+        self.eat_ghost = None
+
+        # popups / ghost mode timing (reset in setup)
+        self.popups = []
+        self.move_timer = 0
+        self.group_mode = None
+        self.scatter_index = 0
+
+        # music / views
+        self.theme = None
+        self.theme_player = None
+        self.start_view = None
+
     def setup(self):
         """ set up the game view """
         level = self.state.levels[self.state.current_level]
@@ -220,8 +231,10 @@ class GameView(arcade.View):
         return jail_x, jail_y - 7 * TILE_SIZE
 
     def create_pacman(self):
-        # calculated spawn coords to replace the hardcoded ones before
-        # turned this into a helper so I can use in fruits too
+        """
+        calculated spawn coords to replace the hardcoded ones before
+        turned this into a helper so I can use in fruits too
+        """
         spawn_x, spawn_y = self.get_spawn_point()
 
         self.pacman = Pacman(spawn_x, spawn_y)
@@ -233,7 +246,7 @@ class GameView(arcade.View):
         )
 
     def create_ghosts(self, jail_center, level_corners, board_rows, board_cols):
-        # attributes needed for ghost movement later
+        """attributes needed for ghost movement later"""
         self.move_timer = 0
         self.group_mode = Ghost.Mode.SCATTER
         self.scatter_index = 0
@@ -269,10 +282,11 @@ class GameView(arcade.View):
         # Do needed changes to restart the game here if you want to support that
 
     def spawn_fruit(self):
+        """spawns a fruit"""
         self.objects.spawn_fruit(self.state.current_level, self.get_spawn_point())
 
-    # handle what happens when ghost and pacman collide
     def handle_ghost_collision(self, ghost_list):
+        """ handle what happens when ghost and pacman collide"""
         for ghost in ghost_list:
             if ghost:
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
@@ -294,8 +308,8 @@ class GameView(arcade.View):
                 else:  # if ghost in eaten mode, it doesn't matter if there is collision
                     pass
 
-    # handle dot collision
     def handle_dot_collision(self, hit_list):
+        """handle what happens when pacman eats a dot"""
         for dot in hit_list:
             self.state.collect_dot()
             self.add_score(10)
@@ -327,8 +341,8 @@ class GameView(arcade.View):
 
                 return
 
-    # handle mega dot collision
     def handle_mega_dot_collision(self, hit_list):
+        """ handle what happens when pacman eats a mega dot i.e. make ghost scared """
         for mega_dot in hit_list:
             self.state.collect_mega_dot()
             self.add_score(50)
@@ -346,6 +360,7 @@ class GameView(arcade.View):
                 )
 
     def add_score(self, points, text=False):
+        """adds points to score"""
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
 
@@ -373,6 +388,7 @@ class GameView(arcade.View):
         return corner
 
     def update_game(self, delta_time):
+        """ handle all game logic that involves dt """
 
         # handle the ghost timing (i.e switching between states)
 
@@ -520,7 +536,7 @@ class GameView(arcade.View):
         self.move_timer += delta_time
 
         #if we've gone through all four rounds of scatter, we now only chase
-        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1 
+        permanent_chase = self.scatter_index == len(Ghost.SCATTER) - 1
 
         # currently in chase mode
         if self.group_mode == Ghost.Mode.CHASE:
@@ -540,6 +556,7 @@ class GameView(arcade.View):
                 self.sync_ghosts()
 
     def sync_ghosts(self):
+        """ Syncs the ghosts to group mode when they return from a temp state """
         for ghost in self.ghost_list:
             if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
                 ghost.mode = self.group_mode
@@ -550,6 +567,7 @@ class GameView(arcade.View):
             print(f"SYNCED: {self.group_mode}")
 
     def respawn_ghosts(self):
+        """ Respawns ghosts in jail after they kill pacman """
         for ghost in self.ghost_list:
             ghost.reset()
 
@@ -565,14 +583,14 @@ class GameView(arcade.View):
         difference_x = self.pacman.position[0] - self.pacman.last_pos[0]
         difference_y = self.pacman.position[1] - self.pacman.last_pos[1]
 
-        #pacman only moves one direction at a time
+        # pacman only moves one direction at a time
         if difference_x:
-            dir = ('x', 1) if difference_x > 0 else ('x', -1)
+            direction = ('x', 1) if difference_x > 0 else ('x', -1)
 
         else:
-            dir = ('y', 1) if difference_y > 0 else ('y', -1)
+            direction = ('y', 1) if difference_y > 0 else ('y', -1)
 
-        return dir
+        return direction
 
 
 def main():
