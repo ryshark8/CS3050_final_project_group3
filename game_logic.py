@@ -550,8 +550,8 @@ class GameView(arcade.View):
 
     def update_popups(self, delta_time):
         """checking popup timers and removing them as necessary"""
-        for index in range(len(self.popups)):
-            #if timer is up, remove from list
+        for index in reversed(range(len(self.popups))):
+            # if timer is up, remove from list
             if self.popups[index].update(delta_time):
                 self.popups.pop(index)
 
