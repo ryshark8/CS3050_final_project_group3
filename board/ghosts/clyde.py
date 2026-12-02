@@ -35,17 +35,17 @@ class Clyde(Ghost):
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
 
-
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """
-        Clyde tracks pacman exactly, but goes back towards 
+        Clyde tracks pacman exactly, but goes back towards
         assigned corner when he gets too close
         """
         if self.__pacman_nearby(pacman_pos):
 
-            if DEBUG: print("PACMAN NEAR")
+            if DEBUG:
+                print("PACMAN NEAR")
             return self.get_random_coordinate(self.assigned_corner)
-        
+
         return pacman_pos
 
     def __pacman_nearby(self, pacman_pos):
@@ -56,7 +56,7 @@ class Clyde(Ghost):
         pacman_x, pacman_y = pacman_pos
 
         boundary = 8 * TILE_SIZE
-        
+
         if DEBUG:
             print(f"boundary: {boundary}")
             print(f"x_difference: {abs(ghost_x - pacman_x)}")
@@ -65,5 +65,6 @@ class Clyde(Ghost):
             print(f"result: {abs(ghost_x - pacman_x) <= boundary and 
                 abs(ghost_y - pacman_y) <= boundary}")
 
-        return (abs(ghost_x - pacman_x) <= boundary and 
-                abs(ghost_y - pacman_y) <= boundary) 
+        return (
+            abs(ghost_x - pacman_x) <= boundary and abs(ghost_y - pacman_y) <= boundary
+        )
