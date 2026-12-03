@@ -39,6 +39,7 @@ class Inky(Ghost):
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
+        self.path = None
 
     # there are probably a million better ways to do this but this is
     # what we're rocking with rn --sadie

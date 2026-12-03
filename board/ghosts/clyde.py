@@ -35,6 +35,7 @@ class Clyde(Ghost):
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
+        self.path = None
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """

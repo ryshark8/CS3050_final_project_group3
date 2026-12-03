@@ -295,7 +295,7 @@ class Ghost(arcade.Sprite):
         doing this because I was calling it too often, making the
         frames slow down a ton
         """
-        return self.new_path and self.repath_cooldown <= 0
+        return (self.new_path and self.repath_cooldown <= 0) or self.path is None
 
     # # ------------- movement -------------------
 
