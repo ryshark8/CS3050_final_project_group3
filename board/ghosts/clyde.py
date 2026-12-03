@@ -19,7 +19,7 @@ class Clyde(Ghost):
             level_corners=level_corners,
         )
 
-        self.center_x = self.jail_center[0] + self.width + 15
+        self.center_x = self.jail_center[0] + self.width * 2
         self.center_y = self.jail_center[1]
         self.jail_time = self.JAIL_TIME
 

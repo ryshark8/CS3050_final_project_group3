@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import TILE_SIZE
+from config import TILE_SIZE, DEBUG
 
 
 class Pinky(Ghost):
@@ -40,6 +40,9 @@ class Pinky(Ghost):
         self.destination = [self.center_x, self.jail_center[1] + self.height]
         self.move_timer = 0
         self.path = None
+        
+        if DEBUG:
+            print(f"Pinky destination: {self.destination}")
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """Pinky aims 4 tiles ahead of wherever pacman is facing"""

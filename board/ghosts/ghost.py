@@ -66,34 +66,34 @@ class Ghost(arcade.Sprite):
             "eyes_up": eye_frames[3],
         }
 
+        # ghost appearance
         self.textures = self.frames["down"]
         self.texture = self.textures[0]
         self.size = (TILE_SIZE * 2, TILE_SIZE * 2)
 
+        # pathfinding
         self.barrier_list = None
         self._blocked = None  # caching a set of cells that are blocked
-
-        self.elapsed_time = 0
-        self.animation_timer = 0
-        self.move_timer = 0
-        self.speed = self.SPEED
-
         self.repath_cooldown = 0
-
-        # for jail functionality
-        self.jail_time = None
-        self.jail_center = jail_center
-
-        self.mode = self.Mode.JAIL
-
         self.destination = None
         self.path = None
         self.path_index = 0
         self.assigned_corner = None
-        self.recalculate = True
-        self.timer = 0
-        self.point_value = self.POINT_VALUE
         self.new_path = True
+
+        #timers
+        self.elapsed_time = 0
+        self.animation_timer = 0
+        self.move_timer = 0
+
+        self.speed = self.SPEED
+
+        # for jail functionality
+        self.jail_time = None
+        self.jail_center = jail_center
+        self.mode = self.Mode.JAIL
+
+        self.point_value = self.POINT_VALUE
         self.prev_movement = None
         self.dir_change = False
 
@@ -273,7 +273,8 @@ class Ghost(arcade.Sprite):
         """start following the new path"""
         self.path = path
         self.path_index = 0
-        self.destination = path[0]
+        if self.mode is not self.Mode.JAIL:
+            self.destination = path[0]
 
     def follow_path(self):
         """Move on the current path"""
@@ -532,7 +533,7 @@ class Ghost(arcade.Sprite):
     def scared_animation(self, direction):
         """animation for when ghosts are in scared mode"""
 
-        # extracing deciaml from the move time (if move timer @ 4.5, decimal will be 0.5)
+        # extracing decimal from the move time (if move timer @ 4.5, decimal will be 0.5)
         decimal = self.move_timer % 1
 
         # ghost should be white three times a second

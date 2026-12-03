@@ -15,7 +15,7 @@ class Blinky(Ghost):
             level_corners=level_corners,
         )
         self.center_x = self.jail_center[0]
-        self.center_y = self.jail_center[1] + self.width + 20
+        self.center_y = self.jail_center[1] + self.height + 20
         self.mode = self.Mode.CHASE
         self.destination = None
         self.assigned_corner = "top_left"

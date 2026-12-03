@@ -2,6 +2,7 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
+from config import DEBUG
 
 
 class Inky(Ghost):
@@ -30,8 +31,9 @@ class Inky(Ghost):
 
     def reset(self):
         """
-        sends Clyde back to jail during respawn
+        sends Inky back to jail during respawn
         """
+
         self.center_x = self.jail_center[0] - (self.width + 15)
         self.center_y = self.jail_center[1]
 
@@ -41,6 +43,8 @@ class Inky(Ghost):
         self.move_timer = 0
         self.path = None
 
+        if DEBUG:
+            print(f"Inky destination: {self.destination}")
     # there are probably a million better ways to do this but this is
     # what we're rocking with rn --sadie
 
