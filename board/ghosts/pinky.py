@@ -8,7 +8,7 @@ from config import TILE_SIZE, DEBUG
 class Pinky(Ghost):
     """class representing the pink ghost"""
 
-    JAIL_TIME = 10
+    JAIL_TIME = 8
     RESET_JAIL_TIME = 4
 
     def __init__(self, jail_center, level_corners):
@@ -40,7 +40,7 @@ class Pinky(Ghost):
         self.destination = [self.center_x, self.jail_center[1] + self.height]
         self.move_timer = 0
         self.path = None
-        
+
         if DEBUG:
             print(f"Pinky destination: {self.destination}")
 

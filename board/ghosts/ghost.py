@@ -19,7 +19,6 @@ class Ghost(arcade.Sprite):
     SCARED_TIME = 6
     SPEED = 2
     INTIAL_POINT_VALUE = 200
-    
 
     class Mode(Enum):
         """Defining different movement patterns"""
@@ -81,7 +80,7 @@ class Ghost(arcade.Sprite):
         self.assigned_corner = None
         self.new_path = True
 
-        #timers
+        # timers
         self.elapsed_time = 0
         self.animation_timer = 0
         self.move_timer = 0
@@ -488,8 +487,8 @@ class Ghost(arcade.Sprite):
 
     def at_final_destination(self):
         """
-        helper function to see if the ghost should move to the next path index & 
-        if path should be recalculated. returns True if a new path needs to be 
+        helper function to see if the ghost should move to the next path index &
+        if path should be recalculated. returns True if a new path needs to be
         recalculated, otherwise returns false
         """
 
@@ -509,13 +508,11 @@ class Ghost(arcade.Sprite):
 
         return False
 
-    
     # ------- animation helper functions --------
-    
 
     def classic_animation(self, direction):
         """animations for chase and scatter mode"""
-        if direction[0] == 'x':
+        if direction[0] == "x":
             if direction[1] > 0:
                 self.textures = self.frames["right"]
             else:
@@ -566,7 +563,6 @@ class Ghost(arcade.Sprite):
             else:
                 self.texture = self.frames["eyes_down"]
 
-
     def update_texture_index(self):
         """helper fucntion to keep animation functions clean"""
         self.cur_texture_index = (self.cur_texture_index + 1) % len(self.textures)
@@ -574,16 +570,13 @@ class Ghost(arcade.Sprite):
 
     def sync_with_group(self):
         """
-        when ghost reaches jail after being eaten, movement 
+        when ghost reaches jail after being eaten, movement
         pattern must sync with the timer in game_logic
         """
         self.mode = self.group_mode
 
-    
-
     def reset(self):
         """for resetting the game, will be overwritting in child classes"""
-        pass
 
     def get_random_coordinate(self, corner):
         """

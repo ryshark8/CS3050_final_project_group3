@@ -30,10 +30,7 @@ from board.screens import StartView, GameOverView, Leaderboard
 from board.popup import Popup
 
 from config import (
-    BOARD_WIDTH,
-    BOARD_HEIGHT,
     TILE_SIZE,
-    MARGIN,
     WINDOW_WIDTH,
     WINDOW_HEIGHT,
     WINDOW_TITLE,
@@ -220,6 +217,7 @@ class GameView(arcade.View):
         return jail_x, jail_y - 7 * TILE_SIZE
 
     def create_pacman(self):
+        """intializes pacman"""
         # calculated spawn coords to replace the hardcoded ones before
         # turned this into a helper so I can use in fruits too
         spawn_x, spawn_y = self.get_spawn_point()
@@ -233,6 +231,7 @@ class GameView(arcade.View):
         )
 
     def create_ghosts(self, jail_center, level_corners, board_rows, board_cols):
+        """initalized ghosts"""
         # attributes needed for ghost movement later
         self.move_timer = 0
         self.group_mode = Ghost.Mode.SCATTER
@@ -269,10 +268,14 @@ class GameView(arcade.View):
         # Do needed changes to restart the game here if you want to support that
 
     def spawn_fruit(self):
+        """spawns fruit"""
         self.objects.spawn_fruit(self.state.current_level, self.get_spawn_point())
 
     # handle what happens when ghost and pacman collide
     def handle_ghost_collision(self, ghost_list):
+        """
+        logic for when pacman hits a ghost
+        """
         for ghost in ghost_list:
             if ghost:
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
@@ -297,6 +300,9 @@ class GameView(arcade.View):
 
     # handle dot collision
     def handle_dot_collision(self, hit_list):
+        """
+        logic for when pacman eats a dot
+        """
         for dot in hit_list:
             self.state.collect_dot()
             self.add_score(10)
@@ -330,6 +336,7 @@ class GameView(arcade.View):
 
     # handle mega dot collision
     def handle_mega_dot_collision(self, hit_list):
+        """logic for when pacman eats a mega dot"""
         for mega_dot in hit_list:
             self.state.collect_mega_dot()
             self.add_score(50)
@@ -347,6 +354,7 @@ class GameView(arcade.View):
                 )
 
     def add_score(self, points, text=False):
+        """adds points to the score board and prints them to screen if necessary"""
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
 
@@ -374,6 +382,7 @@ class GameView(arcade.View):
         return corner
 
     def update_game(self, delta_time):
+        """updates the game"""
 
         # handle the ghost timing (i.e switching between states)
 
@@ -543,6 +552,7 @@ class GameView(arcade.View):
             ghost.group_mode = self.group_mode
 
     def sync_ghosts(self):
+        """ensures that all ghosts are in the same movement phase"""
         for ghost in self.ghost_list:
             if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
                 ghost.mode = self.group_mode
@@ -553,6 +563,7 @@ class GameView(arcade.View):
             print(f"SYNCED: {self.group_mode}")
 
     def respawn_ghosts(self):
+        """send the ghosts back to their spawn point"""
         for ghost in self.ghost_list:
             ghost.reset()
 
@@ -578,8 +589,12 @@ class GameView(arcade.View):
         return dir
 
     def __increase__points(self):
+        """when a ghost is eaten, the next ghost 
+        should be worth double the points"""
         for ghost in self.ghost_list:
             ghost.point_value *= 2
+
+
 def main():
     """Main function"""
 

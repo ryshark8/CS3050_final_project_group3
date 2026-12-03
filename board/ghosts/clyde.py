@@ -8,7 +8,7 @@ from config import TILE_SIZE, DEBUG
 class Clyde(Ghost):
     """class for orange ghost"""
 
-    JAIL_TIME = 4
+    JAIL_TIME = 12
     RESET_JAIL_TIME = 6
 
     def __init__(self, jail_center, level_corners):

@@ -8,7 +8,7 @@ from config import DEBUG
 class Inky(Ghost):
     """Class representing blue ghost"""
 
-    JAIL_TIME = 5
+    JAIL_TIME = 4
     RESET_JAIL_TIME = 2
 
     def __init__(self, jail_center, level_corners):
@@ -45,6 +45,7 @@ class Inky(Ghost):
 
         if DEBUG:
             print(f"Inky destination: {self.destination}")
+
     # there are probably a million better ways to do this but this is
     # what we're rocking with rn --sadie
 
