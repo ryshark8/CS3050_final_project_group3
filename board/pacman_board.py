@@ -8,6 +8,7 @@ from config import *
 from board.walls import build_walls
 from board.dots_and_fruits.dots import Dot
 from board.dots_and_fruits.mega_dots import MegaDot
+from board.screens import Leaderboard
 
 tile_size = TILE_SIZE
 label_size = LABEL_SIZE
@@ -34,6 +35,14 @@ class PacmanBoard:
         # screen_height = self.level.screen_height
         # board_width = self.level.board_width
         board_height = self.level.board_height
+
+        scores = Leaderboard().get_scores()
+
+       # get the best score from the leaderboard
+        if scores:
+            self.high_score = scores[0][1]
+        else:
+            self.high_score = 0
 
         self.dots = Dot()
         self.dot_list = self.dots.create_dots(level)
@@ -72,7 +81,7 @@ class PacmanBoard:
 
         # Create the high-score number.
         self.high_score_number = arcade.Text(
-            "140",
+            str(self.high_score),
             screen_width / 2,
             margin + board_height + high_score_position,
             arcade.color.WHITE,
@@ -120,6 +129,12 @@ class PacmanBoard:
     #             ),
     #             color=FILL_COLOR
     #         )
+
+    def update_high_score(self, current_score):
+        """Raise the high score if player beats it"""
+        if current_score > self.high_score:
+            self.high_score = current_score
+            self.high_score_number.text = str(self.high_score)
 
     def draw_header(self):
         # Draw the existing text objects on the screen.

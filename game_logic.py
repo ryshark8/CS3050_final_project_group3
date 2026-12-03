@@ -191,6 +191,9 @@ class GameView(arcade.View):
 
         self.board = pacman_board.PacmanBoard(level)
 
+        # update high score on the new level
+        self.board.update_high_score(self.state.current_score)
+
         self.state.initialize_level()
 
         # ---------- sprites --------------
@@ -366,6 +369,8 @@ class GameView(arcade.View):
         """adds points to the score board and prints them to screen if necessary"""
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
+
+        self.board.update_high_score(self.state.current_score)
 
         if text:
             print("ADDING TEXT")
