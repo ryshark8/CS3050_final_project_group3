@@ -278,6 +278,7 @@ class GameView(arcade.View):
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
                     self.add_score(ghost.point_value, text=True)
                     ghost.make_eaten()
+                    self.__increase__points()
                     if DEBUG:
                         print("EATEN")
 
@@ -538,6 +539,9 @@ class GameView(arcade.View):
                 self.group_mode = Ghost.Mode.CHASE
                 self.sync_ghosts()
 
+        for ghost in self.ghost_list:
+            ghost.group_mode = self.group_mode
+
     def sync_ghosts(self):
         for ghost in self.ghost_list:
             if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
@@ -573,7 +577,9 @@ class GameView(arcade.View):
 
         return dir
 
-
+    def __increase__points(self):
+        for ghost in self.ghost_list:
+            ghost.point_value *= 2
 def main():
     """Main function"""
 

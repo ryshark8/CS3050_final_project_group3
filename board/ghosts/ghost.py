@@ -14,12 +14,12 @@ class Ghost(arcade.Sprite):
     """
 
     FRAME_DURATION = 0.5
-    CHASE_TIME_ITER = 4  # time between path recalculations when chasing pacman
     CHASE_TIME_TOTAL = 10
     SCATTER = [3, 3, 2, 2]
     SCARED_TIME = 6
     SPEED = 2
-    POINT_VALUE = 200
+    INTIAL_POINT_VALUE = 200
+    
 
     class Mode(Enum):
         """Defining different movement patterns"""
@@ -93,11 +93,11 @@ class Ghost(arcade.Sprite):
         self.jail_center = jail_center
         self.mode = self.Mode.JAIL
 
-        self.point_value = self.POINT_VALUE
         self.prev_movement = None
         self.dir_change = False
 
         self.level_corners = level_corners
+        self.point_value = self.INTIAL_POINT_VALUE
 
     def update(self, delta_time, pacman_pos, pacman_corner, pacman_dir):
         """
@@ -483,8 +483,8 @@ class Ghost(arcade.Sprite):
         if self.mode is not self.Mode.EATEN:
             self.mode = self.Mode.EATEN
             self.move_timer = 0
-            self.point_value *= 2
-            self.speed *= 1.25
+            self.point_value = self.INTIAL_POINT_VALUE
+            self.speed *= 1.5
 
     def at_final_destination(self):
         """
@@ -533,7 +533,7 @@ class Ghost(arcade.Sprite):
     def scared_animation(self, direction):
         """animation for when ghosts are in scared mode"""
 
-        # extracing decimal from the move time (if move timer @ 4.5, decimal will be 0.5)
+        # extracting decimal from the move time (if move timer @ 4.5, decimal will be 0.5)
         decimal = self.move_timer % 1
 
         # ghost should be white three times a second
