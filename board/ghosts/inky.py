@@ -2,13 +2,13 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import TILE_SIZE
+from config import DEBUG
 
 
 class Inky(Ghost):
     """Class representing blue ghost"""
 
-    JAIL_TIME = 5
+    JAIL_TIME = 4
     RESET_JAIL_TIME = 2
 
     def __init__(self, jail_center, level_corners):
@@ -30,6 +30,10 @@ class Inky(Ghost):
         self.assigned_corner = "bottom_right"
 
     def reset(self):
+        """
+        sends Inky back to jail during respawn
+        """
+
         self.center_x = self.jail_center[0] - (self.width + 15)
         self.center_y = self.jail_center[1]
 
@@ -37,6 +41,10 @@ class Inky(Ghost):
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
+        self.path = None
+
+        if DEBUG:
+            print(f"Inky destination: {self.destination}")
 
     # there are probably a million better ways to do this but this is
     # what we're rocking with rn --sadie

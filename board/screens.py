@@ -90,7 +90,7 @@ class StartView(arcade.View):
 
     def on_update(self, delta_time):
 
-        if self.elapsed_time > 1:
+        if self.elapsed_time > 0.5:
 
             if self.start_text.color == arcade.color.YELLOW:
                 self.start_text.color = arcade.color.DARK_YELLOW

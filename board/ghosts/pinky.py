@@ -2,13 +2,13 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import TILE_SIZE
+from config import TILE_SIZE, DEBUG
 
 
 class Pinky(Ghost):
     """class representing the pink ghost"""
 
-    JAIL_TIME = 10
+    JAIL_TIME = 8
     RESET_JAIL_TIME = 4
 
     def __init__(self, jail_center, level_corners):
@@ -28,6 +28,9 @@ class Pinky(Ghost):
         self.assigned_corner = "top_right"
 
     def reset(self):
+        """
+        Sends pinky back to jail when the level is over
+        """
         self.center_x = self.jail_center[0]
         self.center_y = self.jail_center[1]
 
@@ -36,6 +39,10 @@ class Pinky(Ghost):
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] + self.height]
         self.move_timer = 0
+        self.path = None
+
+        if DEBUG:
+            print(f"Pinky destination: {self.destination}")
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """Pinky aims 4 tiles ahead of wherever pacman is facing"""

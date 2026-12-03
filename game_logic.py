@@ -292,6 +292,7 @@ class GameView(arcade.View):
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
                     self.add_score(ghost.point_value, text=True)
                     ghost.make_eaten()
+                    self.__increase__points()
                     if DEBUG:
                         print("EATEN")
 
@@ -309,7 +310,9 @@ class GameView(arcade.View):
                     pass
 
     def handle_dot_collision(self, hit_list):
-        """handle what happens when pacman eats a dot"""
+        """
+        logic for when pacman eats a dot
+        """
         for dot in hit_list:
             self.state.collect_dot()
             self.add_score(10)
@@ -342,7 +345,7 @@ class GameView(arcade.View):
                 return
 
     def handle_mega_dot_collision(self, hit_list):
-        """ handle what happens when pacman eats a mega dot i.e. make ghost scared """
+        """logic for when pacman eats a mega dot"""
         for mega_dot in hit_list:
             self.state.collect_mega_dot()
             self.add_score(50)
@@ -360,7 +363,7 @@ class GameView(arcade.View):
                 )
 
     def add_score(self, points, text=False):
-        """adds points to score"""
+        """adds points to the score board and prints them to screen if necessary"""
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
 
@@ -388,7 +391,7 @@ class GameView(arcade.View):
         return corner
 
     def update_game(self, delta_time):
-        """ handle all game logic that involves dt """
+        """updates the game"""
 
         # handle the ghost timing (i.e switching between states)
 
@@ -554,8 +557,11 @@ class GameView(arcade.View):
                 self.group_mode = Ghost.Mode.CHASE
                 self.sync_ghosts()
 
+        for ghost in self.ghost_list:
+            ghost.group_mode = self.group_mode
+
     def sync_ghosts(self):
-        """ Syncs the ghosts to group mode when they return from a temp state """
+        """ensures that all ghosts are in the same movement phase"""
         for ghost in self.ghost_list:
             if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
                 ghost.mode = self.group_mode
@@ -566,7 +572,7 @@ class GameView(arcade.View):
             print(f"SYNCED: {self.group_mode}")
 
     def respawn_ghosts(self):
-        """ Respawns ghosts in jail after they kill pacman """
+        """send the ghosts back to their spawn point"""
         for ghost in self.ghost_list:
             ghost.reset()
 
@@ -590,6 +596,12 @@ class GameView(arcade.View):
             direction = ('y', 1) if difference_y > 0 else ('y', -1)
 
         return direction
+
+    def __increase__points(self):
+        """when a ghost is eaten, the next ghost
+        should be worth double the points"""
+        for ghost in self.ghost_list:
+            ghost.point_value *= 2
 
 
 def main():

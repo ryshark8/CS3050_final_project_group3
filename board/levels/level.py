@@ -4,7 +4,17 @@ Calculates board dimensions for a specific level and
 has cell center function
 """
 
-from config import *
+from config import (
+    TILE_SIZE,
+    LABEL_SIZE,
+    SCORE_SIZE,
+    LABEL_POSITION,
+    SCORE_POSITION,
+    HIGH_SCORE_POSITION,
+    MARGIN,
+    HEADER_HEIGHT,
+    DEBUG,
+)
 
 tile_size = TILE_SIZE
 label_size = LABEL_SIZE
