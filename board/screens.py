@@ -78,11 +78,10 @@ class StartView(arcade.View):
 
         # Start game on enter
         if symbol == arcade.key.ENTER:
-            self.start_game(self.username_input.text)
             if DEBUG:
                 print("enter hit")
-            if self.username.strip():
-                self.start_game(self.username)
+            name = self.username.strip() or "PLAYER"
+            self.start_game(name)
 
         # Backspace
         elif symbol == arcade.key.BACKSPACE:
