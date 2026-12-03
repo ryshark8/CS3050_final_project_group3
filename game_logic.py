@@ -288,6 +288,21 @@ class GameView(arcade.View):
         """spawns a fruit"""
         self.objects.spawn_fruit(self.state.current_level, self.get_spawn_point())
 
+    def check_level_complete(self):
+        """
+        Moves game to the next level once all the dots have been eaten
+        """
+        eaten = self.state.dots_eaten + self.state.mega_dots_eaten
+        if eaten < self.objects.num_dots:
+            return False
+
+        self.state.advance_level()
+
+        if self.state.current_level < len(self.state.levels):
+            self.reset()
+
+        return True
+
     def handle_ghost_collision(self, ghost_list):
         """ handle what happens when ghost and pacman collide"""
         for ghost in ghost_list:
@@ -336,16 +351,6 @@ class GameView(arcade.View):
             # there are 157 dots on the board
             if self.state.dots_eaten in (70, 140):
                 self.spawn_fruit()
-
-            if (
-                self.state.dots_eaten + self.state.mega_dots_eaten
-            ) == self.objects.num_dots:
-                self.state.advance_level()
-
-                if self.state.current_level < len(self.state.levels):
-                    self.reset()
-
-                return
 
     def handle_mega_dot_collision(self, hit_list):
         """logic for when pacman eats a mega dot"""
@@ -399,7 +404,6 @@ class GameView(arcade.View):
         """updates the game"""
 
         # handle the ghost timing (i.e switching between states)
-
         pacman_corner = self.get_pacman_corner(self.pacman.position)
         pacman_dir = self.get_pacman_direction()
         self.ghost_list.update(
@@ -432,7 +436,9 @@ class GameView(arcade.View):
         if hit_mega_dots:
             self.handle_mega_dot_collision(hit_mega_dots)
 
-        self.objects.fruit_list.update(delta_time=delta_time)
+        # moves level forward if all dots eaten
+        if (hit_dots or hit_mega_dots) and self.check_level_complete():
+            return  # board was rebuilt
 
         self.objects.fruit_list.update(delta_time=delta_time)
 
