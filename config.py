@@ -6,6 +6,7 @@ from pathlib import Path
 # absolute paths
 BASE_DIR = Path(__file__).resolve().parent
 IMAGE_DIR = BASE_DIR / "images"
+FRUIT_IMG_DIR = IMAGE_DIR / "fruits"
 SOUND_DIR = BASE_DIR / "sounds"
 LEADERBOARD_FILE = BASE_DIR / "pacman_leaderboard.csv"
 
@@ -46,3 +47,37 @@ FILL_COLOR = (10, 10, 100)
 
 # Debug constant
 DEBUG = True
+
+# --------------------------------- FRUITS ----------------------------
+
+# how long the fruit will stay on the board
+FRUIT_LIFETIME = 20
+
+# How many points each of the fruits is worth
+FRUIT_POINTS = {
+    "cherry": 100,
+    "strawberry": 300,
+    "orange": 500,
+    "apple": 700,
+    "melon": 1000,
+    "galaxian": 2000,
+    "bell": 3000,
+    "key": 5000,
+}
+
+
+DEFAULT_FRUIT_SIZE = 20
+# the sizes of each of the images, provided default does not look good
+FRUIT_SIZE = {"galaxian": 25, "bell": 18, "key": 15}
+
+# which fruit appears on what level, in order
+LEVEL_FRUIT = [
+    "cherry",
+    "strawberry",
+    "orange",
+    "apple",
+    "melon",
+    "galaxian",
+    "bell",
+    "key",
+]

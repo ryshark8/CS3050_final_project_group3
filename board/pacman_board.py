@@ -4,20 +4,13 @@ Script for creating gameboard
 
 import arcade
 
-from config import *
+from config import (TILE_SIZE, LABEL_SIZE, SCORE_SIZE, LABEL_POSITION,
+ SCORE_POSITION, HIGH_SCORE_POSITION, MARGIN, FILL_COLOR)
+
 from board.walls import build_walls
 from board.dots_and_fruits.dots import Dot
 from board.dots_and_fruits.mega_dots import MegaDot
 from board.screens import Leaderboard
-
-tile_size = TILE_SIZE
-label_size = LABEL_SIZE
-score_size = SCORE_SIZE
-label_position = LABEL_POSITION
-score_position = SCORE_POSITION
-high_score_position = HIGH_SCORE_POSITION
-margin = MARGIN
-header_height = HEADER_HEIGHT
 
 
 class PacmanBoard:
@@ -50,14 +43,14 @@ class PacmanBoard:
         self.mega_dots = MegaDot()
         self.mega_dot_list = self.mega_dots.create_mega_dots(level)
 
-        self.wall_list, self.ghost_wall_list = build_walls(maze, tile_size, cell_center)
+        self.wall_list, self.ghost_wall_list = build_walls(maze, TILE_SIZE, cell_center)
 
         self.wall_fill_list = arcade.SpriteList()
         for wall in self.wall_list:
             self.wall_fill_list.append(
                 arcade.SpriteSolidColor(
-                    width=tile_size,
-                    height=tile_size,
+                    width=TILE_SIZE,
+                    height=TILE_SIZE,
                     color=FILL_COLOR,
                     center_x=wall.center_x,
                     center_y=wall.center_y,
@@ -67,9 +60,9 @@ class PacmanBoard:
         self.high_score_label = arcade.Text(
             "HIGH SCORE",
             screen_width / 2,
-            margin + board_height + label_position,
+            MARGIN + board_height + LABEL_POSITION,
             arcade.color.WHITE,
-            font_size=label_size,
+            font_size=LABEL_SIZE,
             anchor_x="center",
         )
 
@@ -77,28 +70,28 @@ class PacmanBoard:
         self.high_score_number = arcade.Text(
             str(self.high_score),
             screen_width / 2,
-            margin + board_height + high_score_position,
+            MARGIN + board_height + HIGH_SCORE_POSITION,
             arcade.color.WHITE,
-            font_size=score_size,
+            font_size=SCORE_SIZE,
             anchor_x="center",
         )
 
         self.current_score_label = arcade.Text(
             "CURRENT SCORE",
-            margin + score_position,
-            margin + board_height + label_position,
+            MARGIN + SCORE_POSITION,
+            MARGIN + board_height + LABEL_POSITION,
             arcade.color.WHITE,
-            font_size=label_size,
+            font_size=LABEL_SIZE,
             anchor_x="center",
         )
 
         # Create the current-score number on the left.
         self.current_score_number = arcade.Text(
             "0",
-            margin + score_position,
-            margin + board_height + high_score_position,
+            MARGIN + SCORE_POSITION,
+            MARGIN + board_height + HIGH_SCORE_POSITION,
             arcade.color.WHITE,
-            font_size=score_size,
+            font_size=SCORE_SIZE,
             anchor_x="center",
         )
 
@@ -108,21 +101,6 @@ class PacmanBoard:
         self.wall_list.draw()
         self.wall_fill_list.draw()
         self.ghost_wall_list.draw()
-
-    # def draw_maze(self):
-    #
-    #     self.wall_list.draw()
-    #     self.ghost_wall_list.draw()
-    #
-    #     # Wall outline
-    #     for wall in self.wall_list:
-    #         arcade.draw_rect_filled(
-    #             arcade.XYWH(
-    #                 wall.center_x, wall.center_y,
-    #                 tile_size, tile_size
-    #             ),
-    #             color=FILL_COLOR
-    #         )
 
     def update_high_score(self, current_score):
         """Raise the high score if player beats it"""
