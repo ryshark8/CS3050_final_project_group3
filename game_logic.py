@@ -162,11 +162,11 @@ class GameView(arcade.View):
 
         self.next_fruit_index = 0
 
-        # sounds (loaded in setup)
-        self.chomp = None
-        self.death = None
-        self.eat_fruit = None
-        self.eat_ghost = None
+        # sounds
+        self.chomp = arcade.load_sound("sounds/chomp.wav")
+        self.death = arcade.load_sound("sounds/death.wav")
+        self.eat_fruit = arcade.load_sound("sounds/eatfruit.wav")
+        self.eat_ghost = arcade.load_sound("sounds/eatghost.wav")
 
         # popups / ghost mode timing (reset in setup)
         self.popups = []
@@ -198,12 +198,6 @@ class GameView(arcade.View):
         self.objects.dot_list = arcade.SpriteList()
         self.objects.mega_dot_list = arcade.SpriteList()
         self.objects.fruit_list = arcade.SpriteList()
-
-        # Sound Effects
-        self.chomp = arcade.load_sound("sounds/chomp.wav")
-        self.death = arcade.load_sound("sounds/death.wav")
-        self.eat_fruit = arcade.load_sound("sounds/eatfruit.wav")
-        self.eat_ghost = arcade.load_sound("sounds/eatghost.wav")
 
         self.state.dots_eaten = 0
         self.state.mega_dots_eaten = 0
