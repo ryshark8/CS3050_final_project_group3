@@ -228,7 +228,12 @@ class GameView(arcade.View):
         """
         spawn_x, spawn_y = self.get_spawn_point()
 
+        # carry lives over from the previous level
+        old_pacman = self.pacman
         self.pacman = Pacman(spawn_x, spawn_y)
+        if old_pacman is not None:
+            self.pacman.lives = old_pacman.lives
+
         self.sprites.append(self.pacman)
 
         # call the physics engine for collisions
