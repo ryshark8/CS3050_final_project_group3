@@ -49,22 +49,22 @@ class Pinky(Ghost):
         # pacman_dir[1] contains either 1 or -1
         dist = pacman_dir[1] * TILE_SIZE * 4
 
-        # editing the x coordinate
-        if pacman_dir[0] == "x":
+        # get teh bounds for each of the levels
+        min_x, min_y = self.level_corners["bottom_left"]
+        max_x, max_y = self.level_corners["top_right"]
 
-            if 0 < pacman_dir[1] + dist < 477:
-                target = (pacman_pos[0] + dist, pacman_pos[1])
-            else:
-                return pacman_pos
+        if pacman_dir[0] == "x":
+            target_x = pacman_pos[0] + dist
+
+            if min_x <= target_x <= max_x:
+                return (target_x, pacman_pos[1])
 
         else:
+            target_y = pacman_pos[1] + dist
 
-            if 0 < pacman_dir[1] + dist < 558:
-                target = (pacman_pos[0], pacman_pos[1] + dist)
+            if min_y <= target_y <= max_y:
+                return (pacman_pos[0], target_y)
 
-            else:
-                return pacman_pos
-
-        return target
+        return pacman_pos
 
         # editing the y coordinate
