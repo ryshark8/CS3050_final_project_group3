@@ -136,7 +136,7 @@ class Ghost(arcade.Sprite):
             self.jailed = False
 
     def animate(self, animation, direction, scared_timer):
-
+        """controls the different animations"""
         # scared ghosts require different animation to sync
         if self.mode is not self.Mode.SCARED:
 
@@ -150,7 +150,6 @@ class Ghost(arcade.Sprite):
 
             # scared animation handles frames seperately
             animation(scared_timer)
-            return
 
     def chase(self, pacman_pos, pacman_corner, pacman_dir):
         """handles chasing movement and animation"""
@@ -221,12 +220,12 @@ class Ghost(arcade.Sprite):
 
         # to help avoid not having a path once chasing starts
         if self.path is None and self.elapsed_time >= self.jail_time // 2:
-            path = self.find_path(self.position, pacman_pos)
+            path = self.__find_path(self.position, pacman_pos)
 
             # if find_path returns None keep the old path
             # and continure to follow it
             if path:
-                self.set_path(path)
+                self.__set_path(path)
 
         return ("y", distance)
 
@@ -264,7 +263,7 @@ class Ghost(arcade.Sprite):
                     best, best_dist = cell, dist
         return best
 
-    def find_path(self, start_pos, end_pos):
+    def __find_path(self, start_pos, end_pos):
         """
         I have just done BFS for a video game :/
         """
@@ -317,14 +316,14 @@ class Ghost(arcade.Sprite):
         path.reverse()
         return path
 
-    def set_path(self, path):
+    def __set_path(self, path):
         """start following the new path"""
         self.path = path
         self.path_index = 0
         if not self.jailed:
             self.destination = path[0]
 
-    def follow_path(self):
+    def __follow_path(self):
         """Move on the current path"""
         if self.path is None:
             return ("x", 0)
@@ -338,7 +337,7 @@ class Ghost(arcade.Sprite):
 
         return self.move()
 
-    def can_repath(self):
+    def __can_repath(self):
         """
         True if this ghost is allowed to run find_path this frame
         doing this because I was calling it too often, making the
@@ -353,7 +352,7 @@ class Ghost(arcade.Sprite):
         movement for when the ghosts are in chase mode
         """
         # check to see if we need new path
-        if self.can_repath():
+        if self.__can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
             target = self.get_chase_target(
                 pacman_pos=pacman_pos,
@@ -363,16 +362,16 @@ class Ghost(arcade.Sprite):
 
             if DEBUG:
                 print(f"target: {target}")
-            path = self.find_path(self.position, target)
+            path = self.__find_path(self.position, target)
 
             # if find_path returns None keep the old path
             # and continure to follow it
             if path:
-                self.set_path(path)
+                self.__set_path(path)
 
             self.new_path = False
 
-        direction = self.follow_path()
+        direction = self.__follow_path()
 
         return direction
 
@@ -389,17 +388,17 @@ class Ghost(arcade.Sprite):
             and self.path[-1] == self.level_corners[self.assigned_corner]
         )
 
-        if self.can_repath() and not has_scatter_path:
+        if self.__can_repath() and not has_scatter_path:
             self.repath_cooldown = self.REPATH_COOLDOWN
             target = self.get_random_coordinate(self.assigned_corner)
-            path = self.find_path(self.position, target)
+            path = self.__find_path(self.position, target)
 
             if path:
-                self.set_path(path)
+                self.__set_path(path)
 
             self.new_path = False
 
-        direction = self.follow_path()
+        direction = self.__follow_path()
 
         return direction
 
@@ -407,7 +406,7 @@ class Ghost(arcade.Sprite):
         """
         movement pattern for ghosts in scared mode
         """
-        if self.can_repath():
+        if self.__can_repath():
             self.repath_cooldown = self.REPATH_COOLDOWN
             dest_corner = self.get_opposite_corner(pacman_corner)
 
@@ -415,16 +414,16 @@ class Ghost(arcade.Sprite):
             dest_corner = self.get_opposite_corner(pacman_corner)
             x, y = self.get_random_coordinate(dest_corner)
 
-            path = self.find_path(self.position, (x, y))
+            path = self.__find_path(self.position, (x, y))
 
             if path:
                 if DEBUG:
                     print("setting new scared path")
-                self.set_path(path)
+                self.__set_path(path)
                 self.new_path = False
             # else here would be when it is in a wall
 
-        return self.follow_path()
+        return self.__follow_path()
 
     def __eaten_movement(self):
         """movement for eaten ghosts"""
@@ -640,7 +639,6 @@ class Ghost(arcade.Sprite):
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """unique for each child class"""
-        return
 
     def __direction_change(self, direction):
 

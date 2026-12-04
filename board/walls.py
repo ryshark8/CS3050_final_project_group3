@@ -18,7 +18,7 @@ class Wall(arcade.SpriteSolidColor):
 
 
 class GhostWall(arcade.SpriteSolidColor):
-
+    """class for the small wall that guards the jail"""
     def __init__(self, x, y, tile_size):
 
         super().__init__(
@@ -31,7 +31,7 @@ class GhostWall(arcade.SpriteSolidColor):
 
 
 def build_walls(maze, tile_size, cell_center):
-
+    """intialize sprite list of walls based on board setup"""
     wall_list = arcade.SpriteList(use_spatial_hash=True)
     ghost_wall_list = arcade.SpriteList()
 

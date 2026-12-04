@@ -115,6 +115,7 @@ class Leaderboard:
                 writer.writerow(["username", "score"])
 
     def get_scores(self):
+        """retreive scores from the leaderboard csv"""
         scores = []
 
         with open(self.filename, "r", newline="") as csvfile:
@@ -128,6 +129,7 @@ class Leaderboard:
         return scores[:10]
 
     def add_score(self, username, score):
+        """increase the score when an event happens"""
         scores = self.get_scores()
 
         scores.append((username, score))

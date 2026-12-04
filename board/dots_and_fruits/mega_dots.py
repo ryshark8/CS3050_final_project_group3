@@ -7,12 +7,13 @@ from config import TILE_SIZE
 
 
 class MegaDot:
+    """large dots that put ghosts into scared mode"""
     def __init__(self):
 
         self.mega_dot_list = arcade.SpriteList()
 
     def create_mega_dots(self, level):
-
+        """intialize a list of megadots based of the board setup"""
         self.mega_dot_list.clear()
 
         for row in range(level.rows):

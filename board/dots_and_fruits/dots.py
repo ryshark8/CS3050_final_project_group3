@@ -7,12 +7,13 @@ from config import TILE_SIZE
 
 
 class Dot:
+    """small dots that pacman eats for points"""
     def __init__(self):
 
         self.dot_list = arcade.SpriteList()
 
     def create_dots(self, level):
-
+        """initialize a list of dots based on board setup"""
         self.dot_list.clear()
 
         for row in range(level.rows):

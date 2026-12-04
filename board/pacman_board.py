@@ -22,6 +22,7 @@ from board.screens import Leaderboard
 
 
 class PacmanBoard:
+    """class for representing the game board"""
     def __init__(self, level):
 
         self.level = level
@@ -106,6 +107,7 @@ class PacmanBoard:
     # ---------------- Ross Edit -------------------
     # Draw maze
     def draw_maze(self):
+        """draw the level on the screen"""
         self.wall_list.draw()
         self.wall_fill_list.draw()
         self.ghost_wall_list.draw()
@@ -117,6 +119,7 @@ class PacmanBoard:
             self.high_score_number.text = str(self.high_score)
 
     def draw_header(self):
+        """draw the high score and current score"""
         # Draw the existing text objects on the screen.
         self.high_score_label.draw()
         self.high_score_number.draw()
@@ -124,10 +127,12 @@ class PacmanBoard:
         self.current_score_number.draw()
 
     def draw_dots(self):
+        """draw the dots on the board"""
         self.dot_list.draw()
         self.mega_dot_list.draw()
 
     def draw(self):
+        """draw the entire board"""
         self.draw_maze()
         self.draw_header()
         self.draw_dots()

@@ -1,3 +1,4 @@
+"""Text popups for the board"""
 import arcade
 
 
@@ -29,4 +30,5 @@ class Popup:
         return False
 
     def draw(self):
+        """draw the text"""
         self.text.draw()

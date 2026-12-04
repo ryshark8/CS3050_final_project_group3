@@ -16,10 +16,12 @@ from config import (
 
 
 def fruit_for_level(level):
+    """determine what fruit we need for each level"""
     return LEVEL_FRUIT[min(level, len(LEVEL_FRUIT) - 1)]
 
 
 class Fruit(arcade.Sprite):
+    """general class for fruit sprites"""
     def __init__(self, kind, x, y, size=None):
         texture = arcade.load_texture(FRUIT_IMG_DIR / f"{kind}.png")
         super().__init__(texture, center_x=x, center_y=y)
