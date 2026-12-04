@@ -1,10 +1,16 @@
 """
 A file for keeping global constants
 """
+from pathlib import Path
+
+# absolute paths
+BASE_DIR = Path(__file__).resolve().parent
+IMAGE_DIR = BASE_DIR / "images"
+SOUND_DIR = BASE_DIR / "sounds"
+LEADERBOARD_FILE = BASE_DIR / "pacman_leaderboard.csv"
+
 
 # window constants
-# ------ ross edit -----
-# was 517 switched to 486 to center it
 WINDOW_WIDTH = 486
 WINDOW_HEIGHT = 653
 WINDOW_TITLE = "Pac-Man"

@@ -5,7 +5,7 @@ from pathlib import Path
 from enum import Enum
 from collections import deque
 import arcade
-from config import TILE_SIZE, DEBUG, BOARD_HEIGHT, BOARD_WIDTH
+from config import TILE_SIZE, DEBUG, BOARD_HEIGHT, BOARD_WIDTH, IMAGE_DIR
 
 
 class Ghost(arcade.Sprite):
@@ -43,11 +43,11 @@ class Ghost(arcade.Sprite):
         frames = [arcade.load_texture(str(frame)) for frame in sprite_files.iterdir()]
         scared_frames = [
             arcade.load_texture(str(frame))
-            for frame in Path("images/ghosts/scared").iterdir()
+            for frame in (IMAGE_DIR / "ghosts" / "scared").iterdir()
         ]
         eye_frames = [
             arcade.load_texture(str(frame))
-            for frame in Path("images/ghosts/eyes").iterdir()
+            for frame in (IMAGE_DIR / "ghosts" / "eyes").iterdir()
         ]
 
         self.frames = {

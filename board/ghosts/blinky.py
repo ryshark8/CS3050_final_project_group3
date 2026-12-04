@@ -1,7 +1,7 @@
 """Red ghost"""
 
-from pathlib import Path
 from board.ghosts.ghost import Ghost
+from config import IMAGE_DIR
 
 
 class Blinky(Ghost):
@@ -11,7 +11,7 @@ class Blinky(Ghost):
 
         super().__init__(
             jail_center,
-            sprite_files=Path("images/ghosts/blinky"),
+            sprite_files=IMAGE_DIR / "ghosts" / "blinky",
             level_corners=level_corners,
         )
         self.center_x = self.jail_center[0]

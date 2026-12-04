@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import TILE_SIZE, DEBUG
+from config import TILE_SIZE, DEBUG, IMAGE_DIR
 
 
 class Clyde(Ghost):
@@ -15,7 +15,7 @@ class Clyde(Ghost):
 
         super().__init__(
             jail_center,
-            sprite_files=Path("images/ghosts/clyde"),
+            sprite_files=IMAGE_DIR / "ghosts" / "clyde",
             level_corners=level_corners,
         )
 

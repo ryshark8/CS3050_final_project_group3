@@ -32,6 +32,7 @@ from config import (
     WINDOW_HEIGHT,
     WINDOW_TITLE,
     DEBUG,
+    SOUND_DIR
 )
 
 
@@ -163,10 +164,10 @@ class GameView(arcade.View):
         self.next_fruit_index = 0
 
         # sounds
-        self.chomp = arcade.load_sound("sounds/chomp.wav")
-        self.death = arcade.load_sound("sounds/death.wav")
-        self.eat_fruit = arcade.load_sound("sounds/eatfruit.wav")
-        self.eat_ghost = arcade.load_sound("sounds/eatghost.wav")
+        self.chomp = arcade.load_sound(SOUND_DIR / "chomp.wav")
+        self.death = arcade.load_sound(SOUND_DIR / "death.wav")
+        self.eat_fruit = arcade.load_sound(SOUND_DIR / "eatfruit.wav")
+        self.eat_ghost = arcade.load_sound(SOUND_DIR / "eatghost.wav")
 
         # popups / ghost mode timing (reset in setup)
         self.popups = []
@@ -523,7 +524,7 @@ class GameView(arcade.View):
 
     def display_start_screen(self, window):
         """display the start screen"""
-        self.theme = arcade.load_sound("sounds/theme.mp3")
+        self.theme = arcade.load_sound(SOUND_DIR / "theme.mp3")
         self.theme_player = arcade.play_sound(self.theme, loop=True)
 
         self.start_view = StartView(lambda username: self.start_game(window, username))

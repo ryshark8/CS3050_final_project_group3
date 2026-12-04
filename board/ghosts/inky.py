@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from board.ghosts.ghost import Ghost
-from config import DEBUG
+from config import DEBUG, IMAGE_DIR
 
 
 class Inky(Ghost):
@@ -15,7 +15,7 @@ class Inky(Ghost):
 
         super().__init__(
             jail_center,
-            sprite_files=Path("images/ghosts/inky"),
+            sprite_files=IMAGE_DIR / "ghosts" / "inky",
             level_corners=level_corners,
         )
 
