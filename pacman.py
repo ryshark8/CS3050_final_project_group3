@@ -33,7 +33,7 @@ TURN_LOOKAHEAD = RADIUS * 2
 class Pacman(arcade.Sprite):
     """This is the class the defines all of Pac-Mans attributes"""
 
-    def __init__(self, x, y):
+    def __init__(self, x, y, maze_width=WINDOW_WIDTH):
         # movement
         self.open_texture = arcade.load_texture(IMAGE_DIR / "right_frame1.png")
         self.closed_texture = arcade.load_texture(IMAGE_DIR / "right_frame2.png")
@@ -60,7 +60,7 @@ class Pacman(arcade.Sprite):
 
         super().__init__(self.open_texture, center_x=x, center_y=y)
 
-        self.maze_width = WINDOW_WIDTH
+        self.maze_width = maze_width
 
         # some game specific attributes
         self.lives = 3
