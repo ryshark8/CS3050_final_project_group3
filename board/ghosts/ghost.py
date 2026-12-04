@@ -224,7 +224,6 @@ class Ghost(arcade.Sprite):
         if start is None:
             return None
 
-        # CHANGED: the raw target cell, used for "closest reachable cell"
         # if the snapped target is missing or unreachable
         target = (round(end_pos[0] / gs), round(end_pos[1] / gs))
         end = self.snap_to_open_cell(end_pos)
@@ -256,7 +255,7 @@ class Ghost(arcade.Sprite):
                 came_from[nxt] = current
                 queue.append(nxt)
 
-        # Fall back to the closest reachable cell.
+        # go back to the closest reachable cell
         if end is None or end not in came_from:
             end = closest
 

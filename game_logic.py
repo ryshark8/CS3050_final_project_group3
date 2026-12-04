@@ -92,13 +92,7 @@ class GamePhysics:
 
     def pacman_physics(self, pacman, wall_list, ghost_wall_list):
         """
-        was self.pacman_walls = arcade.SpriteList()
-        basically what I learned is that this is bad
-        it copies all of the walls into a plain list
-        then when we do a collision check we have to loop over
-        all of the walls which is about 1500, eeek
-        my hope is that this fixes it
-        commenting because we might need to do the same thing for ghosts
+        Control the pacman physics
         """
 
         self.pacman_walls = arcade.SpriteList(

@@ -3,6 +3,7 @@ CS3050 Software Engineering Final Project for Group 3 \
 Ross Wade, Rylee Sharkee, Sadie Ellwood
 
 ## Running the program
+This application requires `Python 3.12+`
 
 Insofar there is only one required dependency `pyarcade` which can be installed as such:
 ```commandline

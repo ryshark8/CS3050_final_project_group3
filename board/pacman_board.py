@@ -52,12 +52,6 @@ class PacmanBoard:
 
         self.wall_list, self.ghost_wall_list = build_walls(maze, tile_size, cell_center)
 
-        # ---------- Ross Edit -----------------
-        # this edit is accompanied by the edit on line 88 of this file
-        # here I am building a single list of walls so that we can
-        # draw them all at the same time instead of making the ~1500 calls
-        # to draw_rect_filled like we were doing before
-        # I did this in hopes that it speeds up the program
         self.wall_fill_list = arcade.SpriteList()
         for wall in self.wall_list:
             self.wall_fill_list.append(
