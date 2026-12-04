@@ -374,7 +374,8 @@ class GameView(arcade.View):
         self.board.update_high_score(self.state.current_score)
 
         if text:
-            print("ADDING TEXT")
+            if DEBUG:
+                print("ADDING TEXT")
             self.popups.append(Popup(str(points), self.pacman.position))
 
     def get_pacman_corner(self, pacman_pos):
@@ -390,9 +391,7 @@ class GameView(arcade.View):
             corner = "top_right" if pacman_pos[1] > board_center[1] else "bottom_right"
 
         else:
-            corner = (
-                "top_left" if pacman_pos[1] > board_center[1] / 2 else "bottom_right"
-            )
+            corner = "top_left" if pacman_pos[1] > board_center[1] else "bottom_left"
 
         return corner
 
@@ -642,24 +641,3 @@ class GameView(arcade.View):
         """resume ghost movement as normal when scared mode is over"""
         self.move_timer = self.paused_time
         self.group_mode = self.paused_mode
-
-
-def main():
-    """Main function"""
-
-    # Create a window class. This is what actually shows up on screen
-    window = arcade.Window(WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE)
-
-    # Create and set up the GameView
-    game = GameView()
-    game.setup()
-
-    # Show GameView on screen
-    window.show_view(game)
-
-    # Start the arcade game loop
-    arcade.run()
-
-
-if __name__ == "__main__":
-    main()

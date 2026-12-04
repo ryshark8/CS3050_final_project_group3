@@ -49,7 +49,8 @@ class StartView(arcade.View):
             anchor_x="center",
         )
 
-        print(self.window.height / 2)
+        if DEBUG:
+            print(f"Center of window height is at: {self.window.height / 2}")
 
     def on_draw(self):
         self.clear()
