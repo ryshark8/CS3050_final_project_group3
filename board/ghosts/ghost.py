@@ -15,7 +15,7 @@ class Ghost(arcade.Sprite):
 
     FRAME_DURATION = 0.5
     CHASE_TIME_TOTAL = 10
-    SCATTER = [3, 3, 2, 2]
+    SCATTER = [7, 7, 5, 5]
     SCARED_TIME = 6
     SPEED = 2
     INTIAL_POINT_VALUE = 200
