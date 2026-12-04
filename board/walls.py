@@ -1,8 +1,10 @@
+"""Class for representing the walls of the board"""
 import arcade
 from config import LINE_COLOR
 
 
 class Wall(arcade.SpriteSolidColor):
+    """walls of the board"""
 
     def __init__(self, x, y, tile_size):
 

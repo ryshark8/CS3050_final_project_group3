@@ -28,11 +28,8 @@ from pacman import Pacman
 
 from config import (
     TILE_SIZE,
-    WINDOW_WIDTH,
-    WINDOW_HEIGHT,
-    WINDOW_TITLE,
     DEBUG,
-    SOUND_DIR
+    SOUND_DIR,
 )
 
 
@@ -301,7 +298,7 @@ class GameView(arcade.View):
         return True
 
     def handle_ghost_collision(self, ghost_list):
-        """ handle what happens when ghost and pacman collide"""
+        """handle what happens when ghost and pacman collide"""
         for ghost in ghost_list:
             if ghost:
                 if ghost.mode is Ghost.Mode.SCARED:  # ghost is eaten
@@ -406,7 +403,7 @@ class GameView(arcade.View):
             pacman_pos=self.pacman.position,
             pacman_corner=pacman_corner,
             pacman_dir=pacman_dir,
-            scared_timer=self.move_timer # used only when mode is scared
+            scared_timer=self.move_timer,  # used only when mode is scared
         )
         self.update_popups(delta_time)
         self.sprites.update(delta_time)
@@ -551,7 +548,7 @@ class GameView(arcade.View):
         if self.group_mode == Ghost.Mode.CHASE:
 
             if self.move_timer >= Ghost.CHASE_TIME_TOTAL and not permanent_chase:
-                
+
                 self.group_mode = Ghost.Mode.SCATTER
                 self.scatter_index += 1
                 self.sync_ghosts()
@@ -574,12 +571,13 @@ class GameView(arcade.View):
 
     def sync_ghosts(self, paused=False):
         """ensures that all ghosts are in the same chase/scatter movement phase"""
-        if paused: self.move_timer = 0
+        if paused:
+            self.move_timer = 0
 
         for ghost in self.ghost_list:
             if ghost.mode is not Ghost.Mode.EATEN:
 
-                #jailed ghosts can't have reset timers
+                # jailed ghosts can't have reset timers
                 if not ghost.jailed:
                     ghost.move_timer = self.move_timer
 
@@ -610,10 +608,10 @@ class GameView(arcade.View):
 
         # pacman only moves one direction at a time
         if difference_x:
-            direction = ('x', 1) if difference_x > 0 else ('x', -1)
+            direction = ("x", 1) if difference_x > 0 else ("x", -1)
 
         else:
-            direction = ('y', 1) if difference_y > 0 else ('y', -1)
+            direction = ("y", 1) if difference_y > 0 else ("y", -1)
 
         return direction
 

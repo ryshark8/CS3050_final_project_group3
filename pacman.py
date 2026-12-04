@@ -40,8 +40,7 @@ class Pacman(arcade.Sprite):
 
         # death images
         self.death_textures = [
-            arcade.load_texture(IMAGE_DIR / f"death_frame{i}.png")
-            for i in range(16)
+            arcade.load_texture(IMAGE_DIR / f"death_frame{i}.png") for i in range(16)
         ]
 
         super().__init__(self.open_texture, center_x=x, center_y=y)

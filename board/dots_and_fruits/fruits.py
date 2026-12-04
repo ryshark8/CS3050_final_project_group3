@@ -11,7 +11,7 @@ from config import (
     FRUIT_POINTS,
     DEFAULT_FRUIT_SIZE,
     FRUIT_SIZE,
-    LEVEL_FRUIT
+    LEVEL_FRUIT,
 )
 
 
@@ -21,7 +21,7 @@ def fruit_for_level(level):
 
 class Fruit(arcade.Sprite):
     def __init__(self, kind, x, y, size=None):
-        texture = arcade.load_texture(FRUIT_IMG_DIR/ f"{kind}.png")
+        texture = arcade.load_texture(FRUIT_IMG_DIR / f"{kind}.png")
         super().__init__(texture, center_x=x, center_y=y)
         self.kind = kind
         self.points = FRUIT_POINTS[kind]

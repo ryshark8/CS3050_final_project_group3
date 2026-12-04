@@ -22,6 +22,7 @@ class Ghost(arcade.Sprite):
 
     class Mode(Enum):
         """Defining different movement patterns"""
+
         CHASE = "chase"
         SCATTER = "scatter"
         SCARED = "scared"
@@ -40,7 +41,9 @@ class Ghost(arcade.Sprite):
 
         super().__init__()
 
-        frames = [arcade.load_texture(str(frame)) for frame in sorted(sprite_files.iterdir())]
+        frames = [
+            arcade.load_texture(str(frame)) for frame in sorted(sprite_files.iterdir())
+        ]
         scared_frames = [
             arcade.load_texture(str(frame))
             for frame in sorted((IMAGE_DIR / "ghosts" / "scared").iterdir())
@@ -131,14 +134,15 @@ class Ghost(arcade.Sprite):
         if self.jailed and self.move_timer >= self.jail_time:
             self.mode = self.group_mode
             self.jailed = False
-        
 
     def animate(self, animation, direction, scared_timer):
 
         # scared ghosts require different animation to sync
         if self.mode is not self.Mode.SCARED:
 
-            if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(direction):
+            if self.animation_timer >= self.FRAME_DURATION or self.__direction_change(
+                direction
+            ):
                 animation(direction=direction)
                 self.animation_timer = 0
 
@@ -148,13 +152,12 @@ class Ghost(arcade.Sprite):
             animation(scared_timer)
             return
 
-
     def chase(self, pacman_pos, pacman_corner, pacman_dir):
         """handles chasing movement and animation"""
         if self.jailed:
             direction = self.__jail_movement(pacman_pos)
 
-        else: 
+        else:
             direction = self.__chase_movement(pacman_pos, pacman_corner, pacman_dir)
 
         animation = self.classic_animation
@@ -173,11 +176,11 @@ class Ghost(arcade.Sprite):
 
     def scared(self, pacman_pos, pacman_corner):
         """handles scared movement and animation"""
-        #once the 5 seconds are up, return to normal movement 
+        # once the 5 seconds are up, return to normal movement
         if self.move_timer >= self.SCARED_TIME:
             self.mode = self.group_mode
 
-        # if ghosts are still in jail, they can't leave but their 
+        # if ghosts are still in jail, they can't leave but their
         # animation must change
         if self.jailed is True:
             direction = self.__jail_movement(pacman_pos)
@@ -187,13 +190,12 @@ class Ghost(arcade.Sprite):
 
         animation = self.scared_animation
         return direction, animation
-    
+
     def eaten(self):
         """handles eaten movement and animations"""
         direction = self.__eaten_movement()
         self.eaten_animation(direction=direction)
 
-    
     def __jail_movement(self, pacman_pos):
         """
         dictates movement for when ghosts are in jail
@@ -372,7 +374,6 @@ class Ghost(arcade.Sprite):
 
         direction = self.follow_path()
 
-
         return direction
 
     # ------------- movement -------------------
@@ -424,7 +425,6 @@ class Ghost(arcade.Sprite):
             # else here would be when it is in a wall
 
         return self.follow_path()
-
 
     def __eaten_movement(self):
         """movement for eaten ghosts"""
@@ -519,7 +519,7 @@ class Ghost(arcade.Sprite):
         #  because a second megadot extends time
         if not self.jailed:
             self.move_timer = 0
-            
+
     def make_eaten(self):
         """allows game logic to put ghost in eaten mode when there is a collision"""
         if self.mode is not self.Mode.EATEN:
@@ -575,13 +575,13 @@ class Ghost(arcade.Sprite):
 
         # extracting decimal from the move time (if move timer @ 4.5, decimal will be 0.5)
         # ghost should be blinking
-        white_timing = scared_timer % 1 <= 0.05 
+        white_timing = scared_timer % 1 <= 0.05
 
         # ghosts only blink when time is halfway up
         white_ghost = scared_timer > self.SCARED_TIME // 2 and white_timing
 
         if white_ghost:
-            self.textures = self.frames["white"] 
+            self.textures = self.frames["white"]
 
         else:
             self.textures = self.frames["blue"]
@@ -608,7 +608,6 @@ class Ghost(arcade.Sprite):
         """helper fucntion to keep animation functions clean"""
         self.cur_texture_index = (self.cur_texture_index + 1) % len(self.textures)
         self.texture = self.textures[self.cur_texture_index]
-
 
     def reset(self):
         """for resetting the game, will be overwritting in child classes"""

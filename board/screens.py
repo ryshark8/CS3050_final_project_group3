@@ -1,11 +1,11 @@
 """
 Start and end screens for the game
 """
-
-import arcade
-from config import DEBUG
 import csv
 import os
+import arcade
+from config import DEBUG
+
 
 
 class StartView(arcade.View):
@@ -104,6 +104,7 @@ class StartView(arcade.View):
 
 
 class Leaderboard:
+    """Leaderboard"""
     def __init__(self, filename="pacman_leaderboard.csv"):
         self.filename = filename
 

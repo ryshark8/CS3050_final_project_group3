@@ -1,6 +1,7 @@
 """
 A file for keeping global constants
 """
+
 from pathlib import Path
 
 # absolute paths

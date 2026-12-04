@@ -4,8 +4,16 @@ Script for creating gameboard
 
 import arcade
 
-from config import (TILE_SIZE, LABEL_SIZE, SCORE_SIZE, LABEL_POSITION,
- SCORE_POSITION, HIGH_SCORE_POSITION, MARGIN, FILL_COLOR)
+from config import (
+    TILE_SIZE,
+    LABEL_SIZE,
+    SCORE_SIZE,
+    LABEL_POSITION,
+    SCORE_POSITION,
+    HIGH_SCORE_POSITION,
+    MARGIN,
+    FILL_COLOR,
+)
 
 from board.walls import build_walls
 from board.dots_and_fruits.dots import Dot
@@ -31,7 +39,7 @@ class PacmanBoard:
 
         scores = Leaderboard().get_scores()
 
-       # get the best score from the leaderboard
+        # get the best score from the leaderboard
         if scores:
             self.high_score = scores[0][1]
         else:
