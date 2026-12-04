@@ -1,5 +1,5 @@
 import arcade
-from config import *
+from config import LINE_COLOR
 
 
 class Wall(arcade.SpriteSolidColor):

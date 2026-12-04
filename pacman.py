@@ -33,34 +33,20 @@ TURN_LOOKAHEAD = RADIUS * 2
 class Pacman(arcade.Sprite):
     """This is the class the defines all of Pac-Mans attributes"""
 
-    def __init__(self, x, y):
+    def __init__(self, x, y, maze_width=WINDOW_WIDTH):
         # movement
         self.open_texture = arcade.load_texture(IMAGE_DIR / "right_frame1.png")
         self.closed_texture = arcade.load_texture(IMAGE_DIR / "right_frame2.png")
 
-        # death: there is certainly a better way to do this
+        # death images
         self.death_textures = [
-            arcade.load_texture(IMAGE_DIR / "death_frame0.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame1.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame2.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame3.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame4.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame5.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame6.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame7.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame8.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame9.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame10.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame11.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame12.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame13.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame14.png"),
-            arcade.load_texture(IMAGE_DIR / "death_frame15.png"),
+            arcade.load_texture(IMAGE_DIR / f"death_frame{i}.png")
+            for i in range(16)
         ]
 
         super().__init__(self.open_texture, center_x=x, center_y=y)
 
-        self.maze_width = WINDOW_WIDTH
+        self.maze_width = maze_width
 
         # some game specific attributes
         self.lives = 3

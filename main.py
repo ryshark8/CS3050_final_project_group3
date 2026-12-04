@@ -1,5 +1,5 @@
 import arcade
-from config import *
+from config import WINDOW_WIDTH, WINDOW_HEIGHT, WINDOW_TITLE
 from game_logic import GameView
 
 

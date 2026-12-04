@@ -40,14 +40,14 @@ class Ghost(arcade.Sprite):
 
         super().__init__()
 
-        frames = [arcade.load_texture(str(frame)) for frame in sprite_files.iterdir()]
+        frames = [arcade.load_texture(str(frame)) for frame in sorted(sprite_files.iterdir())]
         scared_frames = [
             arcade.load_texture(str(frame))
-            for frame in (IMAGE_DIR / "ghosts" / "scared").iterdir()
+            for frame in sorted((IMAGE_DIR / "ghosts" / "scared").iterdir())
         ]
         eye_frames = [
             arcade.load_texture(str(frame))
-            for frame in (IMAGE_DIR / "ghosts" / "eyes").iterdir()
+            for frame in sorted((IMAGE_DIR / "ghosts" / "eyes").iterdir())
         ]
 
         self.frames = {

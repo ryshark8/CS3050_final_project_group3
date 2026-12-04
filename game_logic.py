@@ -234,7 +234,7 @@ class GameView(arcade.View):
 
         # carry lives over from the previous level
         old_pacman = self.pacman
-        self.pacman = Pacman(spawn_x, spawn_y)
+        self.pacman = Pacman(spawn_x, spawn_y, self.board.level.board_width)
         if old_pacman is not None:
             self.pacman.lives = old_pacman.lives
 
