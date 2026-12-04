@@ -1,6 +1,5 @@
 """Blue ghost"""
 
-from pathlib import Path
 from board.ghosts.ghost import Ghost
 from config import DEBUG, IMAGE_DIR
 

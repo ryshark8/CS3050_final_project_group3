@@ -179,7 +179,7 @@ class Ghost(arcade.Sprite):
 
         # if ghosts are still in jail, they can't leave but their 
         # animation must change
-        if self.jailed == True:
+        if self.jailed is True:
             direction = self.__jail_movement(pacman_pos)
 
         else:
@@ -423,8 +423,6 @@ class Ghost(arcade.Sprite):
                 self.new_path = False
             # else here would be when it is in a wall
 
-            self.chase_timer = 0
-
         return self.follow_path()
 
 
@@ -576,10 +574,8 @@ class Ghost(arcade.Sprite):
         """animation for when ghosts are in scared mode"""
 
         # extracting decimal from the move time (if move timer @ 4.5, decimal will be 0.5)
-        decimal = scared_timer % 1
-
         # ghost should be blinking
-        white_timing = (decimal <= 0.05) 
+        white_timing = scared_timer % 1 <= 0.05 
 
         # ghosts only blink when time is halfway up
         white_ghost = scared_timer > self.SCARED_TIME // 2 and white_timing

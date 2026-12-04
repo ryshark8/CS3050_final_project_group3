@@ -1,6 +1,5 @@
 """pink ghost"""
 
-from pathlib import Path
 from board.ghosts.ghost import Ghost
 from config import TILE_SIZE, DEBUG, IMAGE_DIR
 
