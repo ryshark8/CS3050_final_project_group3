@@ -31,6 +31,7 @@ class Level:
 
     # Convert grid coordinates to screen coordinates
     def cell_center(self, row, col):
+        """coordinates of the center of the cell"""
         # Find horizontal center of tile
         x = (col + 1) * TILE_SIZE
         # Find vertical center of tile
@@ -46,9 +47,11 @@ class Level:
         return None
 
     def find_jail_center(self):
+        """returns the coordinates of the center of the jail"""
         return self.find_tile("*")
 
     def calculate_corners(self):
+        """returns the position of each corner of the board"""
         corners = {
             "top_left": (TILE_SIZE * 3, self.board_height - (TILE_SIZE * 3)),
             "top_right": (
