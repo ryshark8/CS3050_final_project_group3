@@ -625,15 +625,18 @@ class GameView(arcade.View):
         """when a mega dot is eaten, ghosts have to go to scared mode"""
         for ghost in self.ghost_list:
             ghost.make_scared()
+            
         self.__pause__timer()
 
     def __pause__timer(self):
         """scatter/chase iterations pause when ghosts are scared"""
-        self.paused_time = self.move_timer
-        self.paused_mode = self.group_mode
+        if self.group_mode is not Ghost.Mode.SCARED:
+            self.paused_time = self.move_timer
+            self.paused_mode = self.group_mode
+            self.group_mode = Ghost.Mode.SCARED
 
         self.move_timer = 0
-        self.group_mode = Ghost.Mode.SCARED
+        
 
     def __unpause__timer(self):
         """resume ghost movement as normal when scared mode is over"""
