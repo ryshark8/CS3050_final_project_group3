@@ -37,11 +37,11 @@ class Inky(Ghost):
         self.center_x = self.jail_center[0] - (self.width + 15)
         self.center_y = self.jail_center[1]
 
-        self.mode = self.Mode.JAIL
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] - self.height]
         self.move_timer = 0
         self.path = None
+        self.jailed = True
 
         if DEBUG:
             print(f"Inky destination: {self.destination}")

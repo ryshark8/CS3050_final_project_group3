@@ -35,11 +35,11 @@ class Pinky(Ghost):
         self.center_y = self.jail_center[1]
 
         # go back to jail on shorten timer
-        self.mode = self.Mode.JAIL
         self.jail_time = self.RESET_JAIL_TIME
         self.destination = [self.center_x, self.jail_center[1] + self.height]
         self.move_timer = 0
         self.path = None
+        self.jailed = True
 
         if DEBUG:
             print(f"Pinky destination: {self.destination}")

@@ -19,6 +19,7 @@ class Blinky(Ghost):
         self.mode = self.Mode.CHASE
         self.destination = None
         self.assigned_corner = "top_left"
+        self.jailed = False
 
     def reset(self):
         """
@@ -29,6 +30,7 @@ class Blinky(Ghost):
 
         self.mode = self.group_mode
         self.path = None
+        self.jailed = False
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """Blinky tracks pacman exactly"""

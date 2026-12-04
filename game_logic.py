@@ -173,6 +173,9 @@ class GameView(arcade.View):
         self.move_timer = 0
         self.group_mode = None
         self.scatter_index = 0
+        self.scared_timer = 0
+        self.paused_mode = None
+        self.paused_time = 0
 
         # music / views
         self.theme = None
@@ -352,8 +355,7 @@ class GameView(arcade.View):
             self.add_score(50)
             mega_dot.remove_from_sprite_lists()
 
-            for ghost in self.ghost_list:
-                ghost.make_scared()
+            self.__scare__ghosts()
             # play the sound effect!!!!
             arcade.play_sound(self.chomp)
 
@@ -404,6 +406,7 @@ class GameView(arcade.View):
             pacman_pos=self.pacman.position,
             pacman_corner=pacman_corner,
             pacman_dir=pacman_dir,
+            scared_timer=self.move_timer # used only when mode is scared
         )
         self.update_popups(delta_time)
         self.sprites.update(delta_time)
@@ -548,7 +551,7 @@ class GameView(arcade.View):
         if self.group_mode == Ghost.Mode.CHASE:
 
             if self.move_timer >= Ghost.CHASE_TIME_TOTAL and not permanent_chase:
-                self.move_timer = 0
+                
                 self.group_mode = Ghost.Mode.SCATTER
                 self.scatter_index += 1
                 self.sync_ghosts()
@@ -557,20 +560,33 @@ class GameView(arcade.View):
         elif self.group_mode == Ghost.Mode.SCATTER:
 
             if self.move_timer >= Ghost.SCATTER[self.scatter_index]:
-                self.move_timer = 0
                 self.group_mode = Ghost.Mode.CHASE
                 self.sync_ghosts()
+
+        elif self.group_mode == Ghost.Mode.SCARED:
+
+            if self.move_timer >= Ghost.SCARED_TIME:
+                self.__unpause__timer()
+                self.sync_ghosts(paused=True)
 
         for ghost in self.ghost_list:
             ghost.group_mode = self.group_mode
 
-    def sync_ghosts(self):
-        """ensures that all ghosts are in the same movement phase"""
+    def sync_ghosts(self, paused=False):
+        """ensures that all ghosts are in the same chase/scatter movement phase"""
+        if paused: self.move_timer = 0
+
         for ghost in self.ghost_list:
-            if ghost.mode not in (Ghost.Mode.JAIL, Ghost.Mode.SCARED, Ghost.Mode.EATEN):
+            if ghost.mode is not Ghost.Mode.EATEN:
+
+                #jailed ghosts can't have reset timers
+                if not ghost.jailed:
+                    ghost.move_timer = self.move_timer
+
                 ghost.mode = self.group_mode
-                ghost.move_timer = 0
                 ghost.new_path = True
+                ghost.speed = ghost.SPEED
+                ghost.point_value = ghost.INTIAL_POINT_VALUE
 
         if DEBUG:
             print(f"SYNCED: {self.group_mode}")
@@ -606,6 +622,25 @@ class GameView(arcade.View):
         should be worth double the points"""
         for ghost in self.ghost_list:
             ghost.point_value *= 2
+
+    def __scare__ghosts(self):
+        """when a mega dot is eaten, ghosts have to go to scared mode"""
+        for ghost in self.ghost_list:
+            ghost.make_scared()
+        self.__pause__timer()
+
+    def __pause__timer(self):
+        """scatter/chase iterations pause when ghosts are scared"""
+        self.paused_time = self.move_timer
+        self.paused_mode = self.group_mode
+
+        self.move_timer = 0
+        self.group_mode = Ghost.Mode.SCARED
+
+    def __unpause__timer(self):
+        """resume ghost movement as normal when scared mode is over"""
+        self.move_timer = self.paused_time
+        self.group_mode = self.paused_mode
 
 
 def main():
