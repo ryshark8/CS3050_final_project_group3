@@ -472,7 +472,13 @@ class Ghost(arcade.Sprite):
         """allows game_logic to alter mode of ghosts for certain events"""
         if DEBUG:
             print("SCARING...")
-        if self.mode is not self.Mode.SCARED and self.mode is not self.Mode.JAIL:
+        if self.mode is self.Mode.JAIL:
+            return
+
+        if self.mode is self.Mode.SCARED:
+            # already scared
+            self.move_timer = 0
+        else:
             self.mode = self.Mode.SCARED
             self.move_timer = 0
             self.speed *= 0.75
