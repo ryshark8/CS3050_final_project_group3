@@ -486,6 +486,7 @@ class GameView(arcade.View):
 
             if self.pacman.is_dead:  # death animation has finished
                 self.pacman.kill_pacman()
+                self.board.lives_remaining_number.text = str(self.pacman.lives)
 
                 if self.pacman.lives <= 0:
                     self.display_game_over(self.window, "game_over")
