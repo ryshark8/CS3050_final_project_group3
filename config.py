@@ -29,10 +29,10 @@ BOARD_SIZE = BOARD_WIDTH * BOARD_HEIGHT
 
 # where the board is w/ respect to the window
 DIFFERENCE_W = WINDOW_WIDTH - BOARD_WIDTH
-difference_h = WINDOW_HEIGHT - BOARD_HEIGHT
+DIFFERENCE_H = WINDOW_HEIGHT - BOARD_HEIGHT
 BOARD_BOUNDARIES = (
     [DIFFERENCE_W // 2, WINDOW_WIDTH - (DIFFERENCE_W // 2)],
-    [difference_h // 2, WINDOW_HEIGHT - (difference_h // 2)],
+    [DIFFERENCE_H // 2, WINDOW_HEIGHT - (DIFFERENCE_H // 2)],
 )
 
 # jail coordinates
