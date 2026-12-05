@@ -16,8 +16,7 @@ from config import (
 )
 
 from board.walls import build_walls
-from board.dots_and_fruits.dots import Dot
-from board.dots_and_fruits.mega_dots import MegaDot
+from board.dots_and_fruits.dots import Dots
 from board.screens import Leaderboard
 
 
@@ -46,11 +45,10 @@ class PacmanBoard:
         else:
             self.high_score = 0
 
-        self.dots = Dot()
+        self.dots = Dots()
         self.dot_list = self.dots.create_dots(level)
 
-        self.mega_dots = MegaDot()
-        self.mega_dot_list = self.mega_dots.create_mega_dots(level)
+        self.mega_dot_list = self.dots.create_mega_dots(level)
 
         self.wall_list, self.ghost_wall_list = build_walls(maze, TILE_SIZE, cell_center)
 
