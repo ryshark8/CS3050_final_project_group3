@@ -153,6 +153,7 @@ class GameOverView(arcade.View):
 
     def __init__(self, start_game, player_name, player_score, end_type):
         super().__init__()
+        self.end_type = end_type
         self.elapsed_time = 0
         self.start_game = start_game
         self.username = player_name
@@ -160,33 +161,15 @@ class GameOverView(arcade.View):
         self.scores = self.leaderboard.add_score(player_name, player_score)
 
         self.background_color = (5, 5, 12)
-        self.background = arcade.load_texture("images/start_screen.png")
+        self.over_background = arcade.load_texture("images/game_over_screen.png")
+        self.won_background = arcade.load_texture("images/game_won_screen.png")
         line_offset = 50
         start_y = self.window.height - 2 * line_offset
-
-        if end_type == "game_won":
-            self.game_over = arcade.Text(
-                "GAME COMPLETED",
-                self.window.width / 2,
-                start_y - line_offset,
-                arcade.color.YELLOW,
-                font_size=22,
-                anchor_x="center",
-            )
-        else:
-            self.game_over = arcade.Text(
-                "GAME OVER",
-                self.window.width / 2,
-                start_y - line_offset,
-                arcade.color.YELLOW,
-                font_size=22,
-                anchor_x="center",
-            )
 
         self.score_title = arcade.Text(
             "HIGH SCORES",
             self.window.width / 2,
-            start_y - 2 * line_offset,
+            start_y - 2.5 * line_offset,
             arcade.color.WHITE,
             font_size=20,
             anchor_x="center",
@@ -232,17 +215,27 @@ class GameOverView(arcade.View):
 
     def on_draw(self):
         self.clear()
-        #
-        # image = arcade.LBWH(
-        #     self.window.width / 10,
-        #     self.window.height / 2,
-        #     4 * self.window.width / 5,
-        #     200,
-        # )
-        #
-        # arcade.draw_texture_rect(self.background, image)
 
-        self.game_over.draw()
+        if self.end_type == "game_won":
+            won_image = arcade.LBWH(
+                self.window.width / 10,
+                3 * self.window.height / 4,
+                4 * self.window.width / 5,
+                100,
+            )
+
+            arcade.draw_texture_rect(self.won_background, won_image)
+
+        else:
+            over_image = arcade.LBWH(
+                self.window.width / 10,
+                3 * self.window.height / 4,
+                4 * self.window.width / 5,
+                100,
+            )
+
+            arcade.draw_texture_rect(self.over_background, over_image)
+
         self.score_title.draw()
         for username_text, score_text in self.score_text:
             username_text.draw()
