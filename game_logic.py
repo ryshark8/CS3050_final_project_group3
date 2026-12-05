@@ -287,13 +287,18 @@ class GameView(arcade.View):
         Moves game to the next level once all the dots have been eaten
         """
         eaten = self.state.dots_eaten + self.state.mega_dots_eaten
+
         if eaten < self.objects.num_dots:
             return False
 
-        self.state.advance_level()
+        if self.state.current_level == len(self.state.levels) - 1:
+            self.display_game_over(self.window)
 
-        if self.state.current_level < len(self.state.levels):
-            self.reset()
+        else:
+            self.state.advance_level()
+
+            if self.state.current_level < len(self.state.levels):
+                self.reset()
 
         return True
 
