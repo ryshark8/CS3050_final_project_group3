@@ -104,8 +104,8 @@ class PacmanBoard:
             anchor_x="center",
         )
 
-        self.lives_remaining_label = arcade.Text(
-            "LIVES REMAINING",
+        self.level_label = arcade.Text(
+            "CURRENT LEVEL",
             screen_width - (MARGIN + SCORE_POSITION),
             MARGIN + board_height + LABEL_POSITION,
             arcade.color.WHITE,
@@ -114,8 +114,8 @@ class PacmanBoard:
         )
 
         # Create the current-score number on the left.
-        self.lives_remaining_number = arcade.Text(
-            "3",
+        self.level_number = arcade.Text(
+            "1",
             screen_width - (MARGIN + SCORE_POSITION),
             MARGIN + board_height + HIGH_SCORE_POSITION,
             arcade.color.WHITE,
@@ -144,8 +144,8 @@ class PacmanBoard:
         self.high_score_number.draw()
         self.current_score_label.draw()
         self.current_score_number.draw()
-        self.lives_remaining_label.draw()
-        self.lives_remaining_number.draw()
+        self.level_label.draw()
+        self.level_number.draw()
 
     def draw_dots(self):
         """draw the dots on the board"""
