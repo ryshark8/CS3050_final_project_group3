@@ -292,7 +292,7 @@ class GameView(arcade.View):
             return False
 
         if self.state.current_level == len(self.state.levels) - 1:
-            self.display_game_over(self.window)
+            self.display_game_over(self.window, "game_won")
 
         else:
             self.state.advance_level()
@@ -492,7 +492,7 @@ class GameView(arcade.View):
                 self.pacman.kill_pacman()
 
                 if self.pacman.lives <= 0:
-                    self.display_game_over(self.window)
+                    self.display_game_over(self.window, "game_over")
                     if DEBUG:
                         print("GAME OVER")
             return  # freeze ghosts while dying
@@ -531,7 +531,7 @@ class GameView(arcade.View):
         self.start_view = StartView(lambda username: self.start_game(window, username))
         window.show_view(self.start_view)
 
-    def display_game_over(self, window):
+    def display_game_over(self, window, end_type):
         """display the game over screen"""
         self.theme = arcade.load_sound("sounds/theme.mp3")
         self.theme_player = arcade.play_sound(self.theme, loop=True)
@@ -539,6 +539,7 @@ class GameView(arcade.View):
             lambda username: self.start_game(window, username),
             self.username,
             self.state.current_score,
+            end_type
         )
         window.show_view(game_over)
 

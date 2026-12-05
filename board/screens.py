@@ -151,7 +151,7 @@ class GameOverView(arcade.View):
     Screen visible when player loses
     """
 
-    def __init__(self, start_game, player_name, player_score):
+    def __init__(self, start_game, player_name, player_score, end_type):
         super().__init__()
         self.elapsed_time = 0
         self.start_game = start_game
@@ -164,14 +164,24 @@ class GameOverView(arcade.View):
         line_offset = 50
         start_y = self.window.height - 2 * line_offset
 
-        self.game_over = arcade.Text(
-            "GAME OVER",
-            self.window.width / 2,
-            start_y - line_offset,
-            arcade.color.YELLOW,
-            font_size=22,
-            anchor_x="center",
-        )
+        if end_type == "game_won":
+            self.game_over = arcade.Text(
+                "GAME COMPLETED",
+                self.window.width / 2,
+                start_y - line_offset,
+                arcade.color.YELLOW,
+                font_size=22,
+                anchor_x="center",
+            )
+        else:
+            self.game_over = arcade.Text(
+                "GAME OVER",
+                self.window.width / 2,
+                start_y - line_offset,
+                arcade.color.YELLOW,
+                font_size=22,
+                anchor_x="center",
+            )
 
         self.score_title = arcade.Text(
             "HIGH SCORES",
