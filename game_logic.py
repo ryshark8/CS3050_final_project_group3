@@ -1,11 +1,6 @@
 """
-Starting Template
-
-Once you have learned how to use classes, you can begin your program with this
-template.
-
-If Python and Arcade are installed, this example can be run from the command line with:
-python -m arcade.examples.starting_template
+game_logic brings together all the pieces on the board, and the interactions
+they have with each other
 """
 
 # some module imports
@@ -47,41 +42,24 @@ class GameState:
         self.dots_eaten = 0
         self.mega_dots_eaten = 0
 
-    # Initialize for each level
     def initialize_level(self):
         """Intitialize the level variables"""
         # score is intentionally NOT reset here so it carries over between levels
         self.dots_eaten = 0
         self.mega_dots_eaten = 0
 
-    # Update current score
     def add_score(self, points):
         """Increment the score variable"""
         self.current_score += points
 
-    def collect_dot(self):
-        """Increment the dot variables"""
-        self.dots_eaten += 1
-
-    def collect_mega_dot(self):
-        """Increment the mega dot variables"""
-        self.mega_dots_eaten += 1
-
     def advance_level(self):
-        """
-        move the user up a level when they
-        have met the conditions
-        """
+        """Increment level number if last one not yet reached"""
         if self.current_level < len(self.levels) - 1:
             self.current_level += 1
-        else:
-            if DEBUG:
-                print("Game completed")  # TODO: Game completion screen
 
 
 class GamePhysics:
     """Initialize game physics"""
-
     def __init__(self):
         self.pacman_walls = None
         self.pacman_engine = None
@@ -89,9 +67,7 @@ class GamePhysics:
         self.barrier_list = None
 
     def pacman_physics(self, pacman, wall_list, ghost_wall_list):
-        """
-        Control the pacman physics
-        """
+        """Control pacman physics"""
 
         self.pacman_walls = arcade.SpriteList(
             use_spatial_hash=True, spatial_hash_cell_size=32
@@ -111,18 +87,18 @@ class GamePhysics:
 
 class GameObjects:
     """
-    All the objects we need for the game
+    All the objects needed for the game
     """
 
     def __init__(self):
-        """Init the level specific objects"""
+        """Initialize level specific objects"""
         self.fruit_list = None
         self.dot_list = None
         self.mega_dot_list = None
         self.num_dots = None
 
     def dot_count(self, board):
-        """for counting dots"""
+        """Track dots and mega dots"""
         self.dot_list = board.dot_list
         self.mega_dot_list = board.mega_dot_list
         self.num_dots = len(self.dot_list) + len(self.mega_dot_list)
@@ -139,7 +115,7 @@ class GameObjects:
 
 class GameView(arcade.View):
     """
-    Main application class.
+    Main application class
     """
 
     def __init__(self):
@@ -192,7 +168,7 @@ class GameView(arcade.View):
         self.state.initialize_level()
 
         # ---------- sprites --------------
-        # pacman
+        # Setup Pacman
         self.sprites = arcade.SpriteList()
 
         # Fruits
@@ -283,20 +259,21 @@ class GameView(arcade.View):
         self.objects.spawn_fruit(self.state.current_level, self.get_spawn_point())
 
     def check_level_complete(self):
-        """
-        Moves game to the next level once all the dots have been eaten
-        """
+        """Moves game to next level once all dots have been eaten"""
         eaten = self.state.dots_eaten + self.state.mega_dots_eaten
 
+        # Check if all dots have been eaten
         if eaten < self.objects.num_dots:
             return False
 
+        # End game after final level is completed
         if self.state.current_level == len(self.state.levels) - 1:
             self.display_game_over(self.window, "game_won")
 
         else:
             self.state.advance_level()
 
+            # Reset board for new level
             if self.state.current_level < len(self.state.levels):
                 self.reset()
 
@@ -327,11 +304,9 @@ class GameView(arcade.View):
                     pass
 
     def handle_dot_collision(self, hit_list):
-        """
-        logic for when pacman eats a dot
-        """
+        """Handle what happens when Pacman eats a dot"""
         for dot in hit_list:
-            self.state.collect_dot()
+            self.state.dots_eaten += 1
             self.add_score(10)
             dot.remove_from_sprite_lists()
 
@@ -352,9 +327,9 @@ class GameView(arcade.View):
                 self.spawn_fruit()
 
     def handle_mega_dot_collision(self, hit_list):
-        """logic for when pacman eats a mega dot"""
+        """"Handle what happens when Pacman eats a mega dot"""
         for mega_dot in hit_list:
-            self.state.collect_mega_dot()
+            self.state.mega_dots_eaten += 1
             self.add_score(50)
             mega_dot.remove_from_sprite_lists()
 
@@ -369,7 +344,7 @@ class GameView(arcade.View):
                 )
 
     def add_score(self, points, text=False):
-        """adds points to the score board and prints them to screen if necessary"""
+        """Add points to the score board"""
         self.state.add_score(points)
         self.board.current_score_number.text = str(self.state.current_score)
 
@@ -459,11 +434,6 @@ class GameView(arcade.View):
         """
         Render the screen.
         """
-
-        # This command should happen before we start drawing. It will clear
-        # the screen to the background color, and erase what we drew last frame.
-
-        # Call draw() on all your sprite lists below
         self.clear()
 
         # Call draw() on all your sprite lists below
@@ -477,14 +447,13 @@ class GameView(arcade.View):
 
     def on_update(self, delta_time):
         """
-        All the logic to move, and the game logic goes here.
-        Normally, you'll call update() on the sprite lists that
-        need it.
+        Logic to update all parts of the game when necessary during gameplay
         """
 
         # ghosts toggle between CHASE and SCATTER as a group
         self.update_group_mode(delta_time)
 
+        # When Pacman looses a life
         if self.pacman.is_dying:
             self.pacman.update_death(delta_time)
 
@@ -502,9 +471,6 @@ class GameView(arcade.View):
     def on_key_press(self, symbol, modifiers):
         """
         Called whenever a key on the keyboard is pressed.
-
-        For a full list of keys, see:
-        https://api.arcade.academy/en/latest/arcade.key.html
         """
         # block inputs while pacman is dying
         if self.pacman.is_dying:
@@ -513,7 +479,7 @@ class GameView(arcade.View):
         self.pacman.on_key_press(symbol, modifiers)
 
     def start_game(self, window, username):
-        """start a new game"""
+        """Start a new game"""
         if getattr(self, "theme_player", None):
             arcade.stop_sound(self.theme_player)
             self.theme_player = None
@@ -524,7 +490,7 @@ class GameView(arcade.View):
         window.show_view(game)
 
     def display_start_screen(self, window):
-        """display the start screen"""
+        """Display the start screen"""
         self.theme = arcade.load_sound(SOUND_DIR / "theme.mp3")
         self.theme_player = arcade.play_sound(self.theme, loop=True)
 
@@ -532,7 +498,7 @@ class GameView(arcade.View):
         window.show_view(self.start_view)
 
     def display_game_over(self, window, end_type):
-        """display the game over screen"""
+        """Display the game over screen"""
         self.theme = arcade.load_sound("sounds/theme.mp3")
         self.theme_player = arcade.play_sound(self.theme, loop=True)
         game_over = GameOverView(
