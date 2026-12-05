@@ -162,8 +162,10 @@ class GameView(arcade.View):
 
         self.board = pacman_board.PacmanBoard(level)
 
-        # update high score on the new level
+        # update high score and current level
         self.board.update_high_score(self.state.current_score)
+
+        self.board.level_number.text = str(self.state.current_level + 1)
 
         self.state.initialize_level()
 
@@ -459,7 +461,6 @@ class GameView(arcade.View):
 
             if self.pacman.is_dead:  # death animation has finished
                 self.pacman.kill_pacman()
-                self.board.lives_remaining_number.text = str(self.pacman.lives)
 
                 if self.pacman.lives <= 0:
                     self.display_game_over(self.window, "game_over")
