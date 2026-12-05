@@ -25,6 +25,10 @@ from config import (
     TILE_SIZE,
     DEBUG,
     SOUND_DIR,
+    FOOTER_HEIGHT,
+    LIFE_ICON_SIZE,
+    LIFE_ICON_GAP,
+    MARGIN,
 )
 
 
@@ -156,6 +160,13 @@ class GameView(arcade.View):
         self.theme_player = None
         self.start_view = None
 
+        # use camera to shift the game up so we can see the footer
+        self.camera = arcade.Camera2D()
+        self.camera.bottom_left = (0, -FOOTER_HEIGHT)
+
+        # little pac-men in the bottom
+        self.life_icons = arcade.SpriteList()
+
     def setup(self):
         """set up the game view"""
         level = self.state.levels[self.state.current_level]
@@ -252,7 +263,16 @@ class GameView(arcade.View):
     def reset(self):
         """Reset the game to the initial state."""
         self.setup()
-        # Do needed changes to restart the game here if you want to support that
+
+    def update_life_icons(self):
+        """Updates the life_icons list"""
+        self.life_icons = arcade.SpriteList()
+        for i in range(max(self.pacman.lives, 0)):
+            icon = arcade.Sprite(self.pacman.open_texture)
+            icon.scale = LIFE_ICON_SIZE / self.pacman.open_texture.width
+            icon.center_x = MARGIN + i * (LIFE_ICON_SIZE + LIFE_ICON_GAP)
+            icon.center_y = FOOTER_HEIGHT / 2
+            self.life_icons.append(icon)
 
     def spawn_fruit(self):
         """spawns a fruit"""
@@ -436,7 +456,8 @@ class GameView(arcade.View):
         """
         self.clear()
 
-        # Call draw() on all your sprite lists below
+        # draw game through the shifted camera
+        self.camera.use()
         self.board.draw()
         self.ghost_list.draw()
         self.sprites.draw()
@@ -444,6 +465,12 @@ class GameView(arcade.View):
 
         for popup in self.popups:
             popup.draw()
+
+        # footer
+        self.window.default_camera.use()
+        if len(self.life_icons) != max(self.pacman.lives, 0):
+            self.update_life_icons()
+        self.life_icons.draw()
 
     def on_update(self, delta_time):
         """

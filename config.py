@@ -14,8 +14,13 @@ LEADERBOARD_FILE = BASE_DIR / "pacman_leaderboard.csv"
 
 # window constants
 WINDOW_WIDTH = 486
-WINDOW_HEIGHT = 653
+WINDOW_HEIGHT = 653 + 30 # +30 for the footer
 WINDOW_TITLE = "Pac-Man"
+
+# footer constants
+FOOTER_HEIGHT = 30
+LIFE_ICON_SIZE = 18
+LIFE_ICON_GAP = 6
 
 # board constants
 BOARD_WIDTH = 510
