@@ -4,6 +4,9 @@ A file for keeping global constants
 
 from pathlib import Path
 
+# Debug constant
+DEBUG = False
+
 # absolute paths
 BASE_DIR = Path(__file__).resolve().parent
 IMAGE_DIR = BASE_DIR / "images"
@@ -51,8 +54,6 @@ HIGH_SCORE_POSITION = 12
 LINE_COLOR = (40, 50, 255)
 FILL_COLOR = (10, 10, 100)
 
-# Debug constant
-DEBUG = True
 
 # --------------------------------- FRUITS ----------------------------
 
