@@ -1,19 +1,17 @@
-
-
 """
 This is a script for converting a gif into a frame list for better compatibilty with python arcade.
 Run using "python gif_to_frame.py gifFilname fileLabel"
 
 gifFilename: file name of gif
-fileLabel: what you would like each frame to be named (frame number will be added as well) 
+fileLabel: what you would like each frame to be named (frame number will be added as well)
 ex. blinky -> blinky_frame1.png
 folder: name of the folder where you'd like the frames to go
 
 NOTE: make sure the gif is in the images folder
 """
+
 import sys
 from PIL import Image, ImageSequence
-
 
 file_name = sys.argv[1]
 file_label = sys.argv[2]

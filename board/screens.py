@@ -1,11 +1,11 @@
 """
 Start and end screens for the game
 """
+
 import csv
 import os
 import arcade
 from config import DEBUG, LEADERBOARD_FILE
-
 
 
 class StartView(arcade.View):
@@ -105,12 +105,13 @@ class StartView(arcade.View):
 
 class Leaderboard:
     """Leaderboard"""
+
     def __init__(self):
         self.filename = LEADERBOARD_FILE
 
         # Create new csv file if one doesn't exist yet
         if not os.path.exists(self.filename):
-            with open(self.filename, "w", newline="") as csvfile:
+            with open(self.filename, "w", newline="", encoding='utf-8') as csvfile:
                 writer = csv.writer(csvfile)
                 writer.writerow(["username", "score"])
 
@@ -118,7 +119,7 @@ class Leaderboard:
         """retreive scores from the leaderboard csv"""
         scores = []
 
-        with open(self.filename, "r", newline="") as csvfile:
+        with open(self.filename, "r", newline="", encoding='utf-8') as csvfile:
             reader = csv.DictReader(csvfile)
 
             for row in reader:
@@ -138,7 +139,7 @@ class Leaderboard:
 
         scores = scores[:10]
 
-        with open(self.filename, "w", newline="") as csvfile:
+        with open(self.filename, "w", newline="", encoding='utf-8') as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(["username", "score"])
             writer.writerows(scores)

@@ -8,6 +8,7 @@ from config import TILE_SIZE
 
 class Dots:
     """small dots that pacman eats for points"""
+
     def __init__(self):
 
         self.dot_list = arcade.SpriteList()

@@ -1,4 +1,5 @@
 """Text popups for the board"""
+
 import arcade
 
 

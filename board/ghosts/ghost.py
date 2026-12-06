@@ -1,7 +1,6 @@
 """Basic ghost functionality"""
 
 import random
-from pathlib import Path
 from enum import Enum
 from collections import deque
 import arcade
