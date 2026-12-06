@@ -16,13 +16,13 @@ from config import (
 )
 
 from board.walls import build_walls
-from board.dots_and_fruits.dots import Dot
-from board.dots_and_fruits.mega_dots import MegaDot
+from board.dots_and_fruits.dots import Dots
 from board.screens import Leaderboard
 
 
 class PacmanBoard:
     """class for representing the game board"""
+
     def __init__(self, level):
 
         self.level = level
@@ -46,11 +46,10 @@ class PacmanBoard:
         else:
             self.high_score = 0
 
-        self.dots = Dot()
+        self.dots = Dots()
         self.dot_list = self.dots.create_dots(level)
 
-        self.mega_dots = MegaDot()
-        self.mega_dot_list = self.mega_dots.create_mega_dots(level)
+        self.mega_dot_list = self.dots.create_mega_dots(level)
 
         self.wall_list, self.ghost_wall_list = build_walls(maze, TILE_SIZE, cell_center)
 
@@ -104,6 +103,25 @@ class PacmanBoard:
             anchor_x="center",
         )
 
+        self.level_label = arcade.Text(
+            "CURRENT LEVEL",
+            screen_width - (MARGIN + SCORE_POSITION),
+            MARGIN + board_height + LABEL_POSITION,
+            arcade.color.WHITE,
+            font_size=LABEL_SIZE,
+            anchor_x="center",
+        )
+
+        # Create the current-score number on the left.
+        self.level_number = arcade.Text(
+            "1",
+            screen_width - (MARGIN + SCORE_POSITION),
+            MARGIN + board_height + HIGH_SCORE_POSITION,
+            arcade.color.WHITE,
+            font_size=SCORE_SIZE,
+            anchor_x="center",
+        )
+
     # ---------------- Ross Edit -------------------
     # Draw maze
     def draw_maze(self):
@@ -125,6 +143,8 @@ class PacmanBoard:
         self.high_score_number.draw()
         self.current_score_label.draw()
         self.current_score_number.draw()
+        self.level_label.draw()
+        self.level_number.draw()
 
     def draw_dots(self):
         """draw the dots on the board"""

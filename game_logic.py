@@ -64,6 +64,7 @@ class GameState:
 
 class GamePhysics:
     """Initialize game physics"""
+
     def __init__(self):
         self.pacman_walls = None
         self.pacman_engine = None
@@ -173,8 +174,10 @@ class GameView(arcade.View):
 
         self.board = pacman_board.PacmanBoard(level)
 
-        # update high score on the new level
+        # update high score and current level
         self.board.update_high_score(self.state.current_score)
+
+        self.board.level_number.text = str(self.state.current_level + 1)
 
         self.state.initialize_level()
 
@@ -347,7 +350,7 @@ class GameView(arcade.View):
                 self.spawn_fruit()
 
     def handle_mega_dot_collision(self, hit_list):
-        """"Handle what happens when Pacman eats a mega dot"""
+        """ "Handle what happens when Pacman eats a mega dot"""
         for mega_dot in hit_list:
             self.state.mega_dots_eaten += 1
             self.add_score(50)
@@ -532,7 +535,7 @@ class GameView(arcade.View):
             lambda username: self.start_game(window, username),
             self.username,
             self.state.current_score,
-            end_type
+            end_type,
         )
         window.show_view(game_over)
 
@@ -624,7 +627,7 @@ class GameView(arcade.View):
         """when a mega dot is eaten, ghosts have to go to scared mode"""
         for ghost in self.ghost_list:
             ghost.make_scared()
-            
+
         self.__pause__timer()
 
     def __pause__timer(self):
@@ -635,7 +638,6 @@ class GameView(arcade.View):
             self.group_mode = Ghost.Mode.SCARED
 
         self.move_timer = 0
-        
 
     def __unpause__timer(self):
         """resume ghost movement as normal when scared mode is over"""

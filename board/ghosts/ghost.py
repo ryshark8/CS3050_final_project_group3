@@ -1,7 +1,6 @@
 """Basic ghost functionality"""
 
 import random
-from pathlib import Path
 from enum import Enum
 from collections import deque
 import arcade
@@ -639,6 +638,7 @@ class Ghost(arcade.Sprite):
 
     def get_chase_target(self, pacman_pos, pacman_corner, pacman_dir):
         """unique for each child class"""
+        pacman_pos
 
     def __direction_change(self, direction):
 

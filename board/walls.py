@@ -1,4 +1,5 @@
 """Class for representing the walls of the board"""
+
 import arcade
 from config import LINE_COLOR
 
@@ -19,6 +20,7 @@ class Wall(arcade.SpriteSolidColor):
 
 class GhostWall(arcade.SpriteSolidColor):
     """class for the small wall that guards the jail"""
+
     def __init__(self, x, y, tile_size):
 
         super().__init__(

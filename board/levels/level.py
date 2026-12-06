@@ -14,6 +14,7 @@ from config import (
 
 class Level:
     """general class that represents a single level"""
+
     def __init__(self, maze, name="level"):
         self.maze = maze
         self.rows = len(self.maze)
