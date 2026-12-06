@@ -71,7 +71,6 @@ class Pacman(arcade.Sprite):
 
         self.mouth_timer = 0.0
 
-        #
 
     def start_death_animation(self):
         """Start the death animation"""
@@ -178,9 +177,17 @@ class Pacman(arcade.Sprite):
             self.center_x, self.center_y = old_x, old_y
 
     def update(self, delta_time: float = 1 / 60, **kwargs):
+        """Update Pac-Man in game"""
+
+        # pac-man cannot turn in the tunnel
+        in_tunnel = (
+            self.center_x < RADIUS or self.center_x > self.maze_width - RADIUS
+        )
+
         # take the queued turn as soon as it's legal
         nx, ny, _ = self.next_direction
-        if (nx, ny) != (0, 0):
+
+        if (nx, ny) != (0, 0) and not (in_tunnel and ny != 0):
             cur = self.direction
             is_reverse = (nx, ny) == (-cur[0], -cur[1]) and (cur[0], cur[1]) != (0, 0)
             if is_reverse or self._try_turn(self.next_direction):
@@ -195,11 +202,11 @@ class Pacman(arcade.Sprite):
         # stop at walls, but keep the queued turn so it fires when the lane opens
         dx, dy, _ = self.direction
         if (dx, dy) != (0, 0) and self._blocked(dx, dy):
-            # if DEBUG:
-            #     print(
-            #         f"STOPPED by update check: dir=({dx},{dy}) at"
-            #         f" ({self.center_x:.0f}, {self.center_y:.0f})"
-            #     )
+            if DEBUG:
+                 print(
+                     f"STOPPED by update check: dir=({dx},{dy}) at"
+                     f" ({self.center_x:.0f}, {self.center_y:.0f})"
+                 )
             self.change_x = 0
             self.change_y = 0
 
