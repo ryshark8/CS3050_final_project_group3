@@ -4,7 +4,7 @@ Start and end screens for the game
 import csv
 import os
 import arcade
-from config import DEBUG
+from config import DEBUG, LEADERBOARD_FILE
 
 
 
@@ -105,8 +105,8 @@ class StartView(arcade.View):
 
 class Leaderboard:
     """Leaderboard"""
-    def __init__(self, filename="pacman_leaderboard.csv"):
-        self.filename = filename
+    def __init__(self):
+        self.filename = LEADERBOARD_FILE
 
         # Create new csv file if one doesn't exist yet
         if not os.path.exists(self.filename):
