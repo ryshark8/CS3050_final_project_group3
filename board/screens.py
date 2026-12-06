@@ -4,7 +4,7 @@ Start and end screens for the game
 import csv
 import os
 import arcade
-from config import DEBUG, LEADERBOARD_FILE
+from config import DEBUG
 
 
 
@@ -105,11 +105,12 @@ class StartView(arcade.View):
 
 class Leaderboard:
     """Leaderboard"""
-    def __init__(self):
+    def __init__(self, filename="pacman_leaderboard.csv"):
+        self.filename = filename
 
         # Create new csv file if one doesn't exist yet
-        if not os.path.exists(LEADERBOARD_FILE):
-            with open(LEADERBOARD_FILE, "w", newline="") as csvfile:
+        if not os.path.exists(self.filename):
+            with open(self.filename, "w", newline="") as csvfile:
                 writer = csv.writer(csvfile)
                 writer.writerow(["username", "score"])
 
@@ -117,7 +118,7 @@ class Leaderboard:
         """retreive scores from the leaderboard csv"""
         scores = []
 
-        with open(LEADERBOARD_FILE, "r", newline="") as csvfile:
+        with open(self.filename, "r", newline="") as csvfile:
             reader = csv.DictReader(csvfile)
 
             for row in reader:
@@ -137,7 +138,7 @@ class Leaderboard:
 
         scores = scores[:10]
 
-        with open(LEADERBOARD_FILE, "w", newline="") as csvfile:
+        with open(self.filename, "w", newline="") as csvfile:
             writer = csv.writer(csvfile)
             writer.writerow(["username", "score"])
             writer.writerows(scores)
@@ -260,5 +261,3 @@ class GameOverView(arcade.View):
             self.start_game(self.username)
             if DEBUG:
                 print("enter hit")
-
-   
