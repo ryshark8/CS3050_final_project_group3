@@ -72,6 +72,7 @@ class StartView(arcade.View):
         self.username_input.draw()
 
     def on_text(self, text):
+        """adds text to the screen"""
         if len(self.username) < 12:
             self.username += text
 
